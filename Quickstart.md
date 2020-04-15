@@ -212,13 +212,13 @@ using var reader = transaction.ExecuteReader("select * from SomeTable");
 while (reader.Read()) // ...
 ```
 
-## Async
+## Async support
 
 Nevermore provides full async support - for all the operations illustrated above, you'll find async versions too. 
 
-Before you go scattering `async`/`await` everywhere, you might want to reconsider. Using `async` with SQL Server often doesn't provide much of a benefit. It tends to work best when SQL Server is far away. 
+Before you go scattering `async`/`await` everywhere, you might want to reconsider. Using `async` with SQL Server often doesn't provide much of a benefit. It tends to work best when SQL Server is far away, or when it takes SQL time to execute the query and prepare the first row. 
 
-As a rule of thumb, use `async` in HTTP requests (e.g., in controller actions). If you have a long-running background job (e.g., during a deployment), default to the synchronous versions. 
+As a rule of thumb, use `async` in HTTP requests (e.g., in controller actions). If you have a long-running background job (e.g., during a deployment), default to the synchronous versions. When in doubt, measure. 
 
 ## Read vs. Write transactions
 

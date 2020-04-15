@@ -15,7 +15,10 @@ The benefits of compression are:
  1. Less space used in the database
  2. Less space used in data transfer
 
-The downside, of course, is CPU time spent compressing and decompressing when reading data. 
+The downside, of course, is:
+
+ 1. CPU time spent compressing and decompressing when reading data
+ 2. Loss of the ability to use features like JSON_VALUE
 
 In testing with (local)\SQLEXPRESS and a 120K document with a 50% compression ratio, these benefits canceled each other out. 
 
@@ -31,7 +34,7 @@ But SQL Server rarely runs on the same machine. In those cases, compression make
 |      False |  21.242 ms | 1.637 ms | 0.0898 ms | 62.5000 | 31.2500 |     - | 357.29 KB |
 |       True |   7.756 ms | 1.099 ms | 0.0602 ms | 62.5000 | 23.4375 |     - |  356.6 KB |
 
-100mbps is probably a real-world best case too. In Octofront, it's unlikely we get that when talking from our web apps to the SQL Azure database for example. I suspect the same will be true for Octopus Cloud. Customer networks may be different, but I'd expect it might make a considerable impact for many of them. 
+100mbps is probably a real-world best case too. In Octofront, it's unlikely we get that when talking from our web apps to the SQL Azure database for example. I suspect the same will be true for Octopus Cloud. Customer networks may be different, but I'd expect it might make a considerable impact on many of them. 
 
 ## Enabling compression
 
@@ -39,49 +42,47 @@ To use compression, you need to:
 
 1. Change the JSON column type to `varbinary(max)`. (See tips on migrations below). 
 2. In your `DocumentMap`, set `Compressed` to `true`. 
+3. Migrate the data somehow
 
 That's it!
 
-When inserting or updating data, Nevermore will use GZIP to write compressed data to the table. When reading, Nevermore will use GZIP to read it back. 
+## How it works
+
+When inserting or updating data, Nevermore will use the JSON serializer to write it as UTF-8, and `GZipStream` the result, to store in the column.
+
+When reading, Nevermore will use `GZipStream` to read it back, again assuming the result is UTF-8. 
 
 ## Querying compressed data
 
-When you enable compression, Nevermore specifically uses Unicode encoding and GZIP because these are compatible with the `COMPRESS` and `DECOMPRESS` functions in SQL Server 2016. 
+Data in the columns is stored compressed using GZIP, which means you _can_ use the `COMPRESS` and `DECOMPRESS` functions in SQL Server 2016 to interact with it. 
 
-If you are querying in SQL, and want to use `JSON_VALUE` for example, you still can. Just call the `DECOMPRESS` function in SQL 2016 or newer, and cast it to a string. 
+However, the text within the GZIP stream is encoded using UTF-8, while SQL Server naturally uses UCS-2 (similar, but not quite the same as UTF-16).
 
-```sql
-select cast(DECOMPRESS([JSON]) as nvarchar(max)) from dbo.BigObjectCompressed
-```
+In fact, dealing with text encodings in SQL is such a mess that we had a choice to make:
+
+ - Use UTF-8, which uses half as many bytes, and works naturally with `System.Text.Json`, or:
+ - Have Nevermore read and write data in the encoding format SQL naturally understands, which may not actually work anyway
+
+The whole thing is a bit of a mess: if the database collation has _SC at the end, you can use UTF-16. SQL 2019 adds UTF-8 support, but you get it by changing your collation again. We just can't predict what it will be. 
+
+So at this point, it's probably best to assume that if you enable compression, you can't use `JSON_VALUE` or other functions from within SQL to interact with the JSON anymore.
 
 ## Migration
 
 If you enable compression on a table that already has data, you need to migrate the data - you can't have some records uncompressed. 
 
-The `COMPRESS` function in SQL Server is helpful for the migration. The basic plan would be:
+The `COMPRESS` function in SQL Server would have been helpful for the migration, except the text will remain encoded with whatever the collation in SQL is, which Nevermore might not be able to read. The basic plan would need to be:
 
 1. Create a new table with all the same columns (`VariableSet2`), but make the JSON column `varbinary(max)`
-2. Do an insert into/select from, calling `COMPRESS` over the `[JSON]` column
+2. From C#, do an insert into/select from
 3. Drop the old table and any indexes on it, and rename the new table
 4. Add indexes to the new table
 
 Example of the insert into/select from:
 
-```sql
-insert into dbo.LicenseKeys2
- (
-   Id, 
-   Col1,
-   Col2,
-   ....
-   [JSON]
- )
-select Id, Col1, Col2, .... COMPRESS([JSON]) from dbo.LicenseKey
-```
-
 ## Why not...
 
-We could have chosen other approaches for compression - using BSON instead of JSON, using UTF8 (support coming in SQL 2019) rather than Unicode, and using a better compression algorithm than GZIP. However, those would make it difficult to use any of the data from within SQL directly. The compatibility and migration benefits of this setup seem to be the optimal balance. 
+We could have chosen other approaches for compression - using BSON instead of JSON, or using a better compression algorithm than GZIP. However, those would make it difficult to use any of the data from within SQL directly. The compatibility and migration benefits of this setup seem to be the optimal balance. 
 
 Further reading:
 

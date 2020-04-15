@@ -20,7 +20,7 @@
 
 * [Type Handlers](Type-Handlers)
 * [Type Resolvers](Instance-Type-Resolvers)
-* [Property Reader/Writers](IPropertyReaderWriters)
+* [Property ReaderWriters](IPropertyReaderWriters)
 * [Hooks](Hooks)
 
 ***

@@ -186,3 +186,8 @@ var result = transaction.Stream<Result>(
 >  - TableQuery returns documents, and helps you build a query
 >  - With Stream, you provide the SQL, and it can return whatever you like
 
+## Updates, deletes, and so on
+
+On the `IRelationalTransaction` you'll also find lots of other methods, like `Update(document)` or `Delete(document)`. They work as you'd expect. 
+
+That completes the tour! 👋 

@@ -20,4 +20,4 @@ Nevermore has some simple principles:
 
 For everything else, check the sidebar on the left.
 
-This documentation assumes you use Nevermore 12.0 onwards. If you use older versions of Nevermore, see the [migration guide]().
+This documentation assumes you use Nevermore 12.0 onwards. If you use older versions of Nevermore, see the [migration guide](Nevermore-12-Migration).

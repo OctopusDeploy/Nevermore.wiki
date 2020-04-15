@@ -78,8 +78,6 @@ The `COMPRESS` function in SQL Server would have been helpful for the migration,
 3. Drop the old table and any indexes on it, and rename the new table
 4. Add indexes to the new table
 
-Example of the insert into/select from:
-
 ## Why not...
 
 We could have chosen other approaches for compression - using BSON instead of JSON, or using a better compression algorithm than GZIP. However, those would make it difficult to use any of the data from within SQL directly. The compatibility and migration benefits of this setup seem to be the optimal balance. 

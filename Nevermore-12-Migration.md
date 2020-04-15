@@ -1,0 +1,1 @@
+This page explains how to migrate from 11 to 12.

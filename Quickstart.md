@@ -1,4 +1,4 @@
-This page gives you a brief overview of some of the core concepts in Nevermore. It's based on 
+This page gives you a brief overview of some of the core concepts in Nevermore. 
 
 Nevermore is designed to map *documents*. What's a document? Well, for our purposes it's a class. Here's an example of a document we'll be working with. The only assumption is that you'll provide an "Id" property which is a string (though it doesn't _have_ to be a string).
 

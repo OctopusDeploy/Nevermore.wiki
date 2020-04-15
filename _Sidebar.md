@@ -22,6 +22,8 @@
 * [Type Resolvers](Instance-Type-Resolvers)
 * [Hooks](Hooks)
 
+***
+
 **Misc**
 
 * [12.0 Migration](Nevermore-12-Migration)

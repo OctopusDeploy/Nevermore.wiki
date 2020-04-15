@@ -1,6 +1,6 @@
 JSON documents can be big! When JSON is stored as text (in an `nvarchar(max)` column), Nevermore comes up with different strategies for reading it, based on whether the table always has smaller documents (<1K) or not. 
 
-However, Nevermore also supports **compressing the JSON**. You can use this if you use SQL Server 2016 or higher. 
+However, Nevermore also supports **compressing the JSON**. 
 
 ## Why use compression?
 

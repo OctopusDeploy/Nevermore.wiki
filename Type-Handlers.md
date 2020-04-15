@@ -35,3 +35,40 @@ When reading, you're given the `DbDataReader`, and the index of the column that 
 When writing, you're given the `DbParameter`. You should set the value on the `DbParameter`, and also set the `DbType`. 
 
 You can optionally add a `Priority` to your type handler. This allows you to provide handlers for specific types, with a fallback for unmapped types. For example, you might add support for a handler that knows how to store all `IFormattable` types, but set it with a higher priority number so it runs last (Priority 0 means first, Priority 1 second, etc.)
+
+Your `TypeHandler` should then be registered with the store configuration:
+
+```
+store.Configuration.TypeHandlerRegistry.Register(new UriTypeHandler());
+```
+
+> ℹ️ Tip:
+> 
+> If you want to control both JSON and SQL reading/writing, your type handler can also be a `JsonConverter`! 
+
+## When are type handlers called?
+
+Your type handler will be called everywhere that we need to convert to/from the CLR types you support, and SQL types. 
+
+That includes:
+
+ - When reading documents with `Load`, `TableQuery`, and so on as we translate result set columns to properties
+ - When writing documents with `Insert`, `Update`, etc. as we translate property values to column parameters
+ - When reading tuples, plain old classes, etc. using `Stream`
+ - When you use `ExecuteScalar`.
+
+`CanConvert` is typically called once, and cached. Nevermore remembers which type handler to use for each type, to speed up querying. 
+
+## What can you not do with type handlers?
+
+You cannot supply type handlers for basic types like `string` or `DateTime`. These fields are very common, and Nevermore builds expression trees that know how to deal with them as efficiently as possible. 
+
+With a type handler, you return an instance of the type. Nevermore then uses `IPropertyReaderWriter` when setting the value your type handler returns to set it on the property. 
+
+In pseudocode:
+
+```
+readerWriter.Write(documentInstance, typeHandler.ReadDatabase(reader, index));
+```
+
+If you want to control how the value is *set on the target object property*, you need to use an `IPropertyReaderWriter` and set it as part of the `DocumentMap`. 

@@ -17,17 +17,25 @@ The benefits of compression are:
 
 The downside, of course, is CPU time spent compressing and decompressing when reading data. 
 
-In testing with a local SQLEXPRESS and documents of different sizes with a 50% compression ratio, these benefits canceled each other out: 
+In testing with a local SQLEXPRESS and documents of different sizes with a 50% compression ratio, these benefits canceled each other out. 
 
-|            Method | Compressed | DocumentSize |     Mean |     Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
-|------------------ |----------- |------------- |---------:|----------:|----------:|--------:|--------:|------:|----------:|
-| 'Load big object' |      False |        65536 | 1.560 ms | 0.2761 ms | 0.0151 ms | 64.4531 | 29.2969 |     - | 357.26 KB |
-| 'Load big object' |       True |        65536 | 1.703 ms | 0.3508 ms | 0.0192 ms | 66.4063 | 31.2500 |     - | 356.59 KB |
+|            Method | Compressed |      Mean |     Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
+|------------------ |----------- | ---------:|----------:|----------:|--------:|--------:|------:|----------:|
+| 'Load big object' |      False |  1.560 ms | 0.2761 ms | 0.0151 ms | 64.4531 | 29.2969 |     - | 357.26 KB |
+| 'Load big object' |       True |  1.703 ms | 0.3508 ms | 0.0192 ms | 66.4063 | 31.2500 |     - | 356.59 KB |
 
+But SQL Server rarely runs on the same machine. In those cases, compression makes a big difference. Here's the same test running when using NetLimiter to limit bandwidth in/out of SQLEXPRESS to 100mbps:
+
+|            Method | Compressed |       Mean |    Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
+|------------------ |----------- | ----------:|---------:|----------:|--------:|--------:|------:|----------:|
+| 'Load big object' |      False |  21.242 ms | 1.637 ms | 0.0898 ms | 62.5000 | 31.2500 |     - | 357.29 KB |
+| 'Load big object' |       True |   7.756 ms | 1.099 ms | 0.0602 ms | 62.5000 | 23.4375 |     - |  356.6 KB |
+
+100mbps is very high. In Octofront, it's unlikely we get that when talking from our web apps to the SQL Azure database for example. I suspect the same will be true for Octopus Cloud. 
 
 ## Enabling compression
 
-To use compression:
+To use compression, you need to:
 
 1. Change the JSON column type to `varbinary(max)`. (See tips on migrations below). 
 2. In your `DocumentMap`, set `Compressed` to `true`. 
@@ -42,3 +50,25 @@ If you are querying in SQL, and want to use `JSON_VALUE` for example, you still 
 select cast(DECOMPRESS([JSON]) as nvarchar(max)) from dbo.BigObjectCompressed
 ```
 
+## Migration
+
+The `COMPRESS` function in SQL Server can be helpful for the migration. The basic plan would be:
+
+1. Create a new table with all the same columns (`VariableSet2`), but make the JSON column `varbinary(max)`
+2. Do an insert into/select from, calling `COMPRESS` over the `[JSON]` column
+3. Drop the old table and any indexes on it, and rename the new table
+4. Add indexes to the new table
+
+Example of the insert into/select from:
+
+```sql
+insert into dbo.LicenseKeys2
+ (
+   Id, 
+   Col1,
+   Col2,
+   ....
+   [JSON]
+ )
+select Id, Col1, Col2, .... COMPRESS([JSON]) from dbo.LicenseKey
+```

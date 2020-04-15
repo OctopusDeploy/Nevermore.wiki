@@ -8,7 +8,7 @@ Much of the data in JSON documents is repetitive. Property names, types and ID's
 
 In Octofront, for example, the `LicenseKeys` table keeps a history of the changes made to each license key. Each history entry has a type, date, and some properties. Those strings are repeated potentially hundreds of times. Compressing this data reduces the size of the table at the time of writing from 435 MB to 118 MB.
 
-Good example to try in Octopus would be `Variables`, `DeploymentProcess`. Bigger documents with collections as properties. 
+Good example to try in Octopus would be `Variables` and `DeploymentProcess`. Bigger documents with collections as properties will naturally mean repeating many of the same strings. 
 
 The benefits of compression are:
 

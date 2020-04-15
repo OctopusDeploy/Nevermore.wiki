@@ -69,7 +69,7 @@ var store = new RelationalStore(config);
 
 > There are a lot of other things you can do with the `RelationalStoreConfiguration`, but most of it is for advanced usage (things like configuring how JSON is serialized, or how we map database types to CLR types). 
 
-## Inserting
+## Inserting documents
 
 Let's create a document!
 
@@ -94,22 +94,21 @@ transaction.Commit();
 person.Id.Should().Be("Persons-1");
 ```
 
-## Loading
+## Loading documents
 
 If you know the ID of the document you want (e.g., it's in a URL query string), you can `Load` it:
 
 ```csharp
 var person = transaction.Load<Person>("Persons-1");
-person.FirstName.Should().Be("Donald");
 ```
 
-You can also fetch all documents of a type:
+Load returns `null` if it can't find the document, so you might want to use `LoadRequired`, which will throw if the document is missing:
 
 ```csharp
-var person = transaction.Query<Person>().ToList();
+var person = transaction.LoadRequired<Person>("Persons-1");
 ```
 
-Of course, this is slow, so it's not a great idea. 
+## Querying documents
 
 Beyond "Load", most of the queries you'll write will be against collections of documents. Since properties that you "map" are stored as columns, you can query against those columns. Here are some different ways to query. `TableQuery` gives you a strongly typed collection:
 
@@ -145,4 +144,38 @@ person = transaction.TableQuery<Person>()
     .Parameter("tag1", "wb")
     .Parameter("tag2", "duck")
     .FirstOrDefault();
+```
+
+## Querying other things
+
+You don't just have to query mapped documents with JSON columns. If you're not shy to write a little SQL yourself, you can query other things:
+
+You can write a query that returns a tuple:
+
+```csharp
+var result = transaction.Stream<(string LastName, int Count)>(
+    @"select LastName, count(*) 
+      from dbo.Person 
+      group by LastName 
+      order by count(*) desc, 
+               len(LastName) desc"
+).ToList();
+```
+
+Or a query that returns an arbitrary class without a document map:
+
+```
+class Result
+{
+    public string FullName { get; set; }
+    public string Email { get; set; }
+}
+
+var result = transaction.Stream<Result>(
+    @"select 
+        FirstName + ' ' + LastName as FullName, 
+        Email 
+      from dbo.Person 
+      order by FirstName"
+).First();
 ```

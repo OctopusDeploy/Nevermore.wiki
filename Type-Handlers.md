@@ -2,7 +2,7 @@ Type Handlers are used to help Nevermore when mapping data between SQL result se
 
 > When your data is stored in the `JSON` blob, it's serialized with `Newtonsoft.Json`, so controlling how it's serialized or mapping it to different types is easy - just write a `JsonConverter` and register it with the `JsonSerializerSettings` on `RelationalStoreConfiguration`. You only need a Type Handler for data that's stored in a column, or data you're using as parameters to queries. 
 
-Nevermore natively knows how to deal with most standard types: ints and strings, datetimes, and even enums. 
+Nevermore natively knows how to deal with most standard types: ints and strings, datetimes, and even enums (they are stored as strings).
 
 For other types, you can register an `ITypeHandler`. For example, suppose we want to store a `Uri`. Here's a type handler:
 

@@ -133,11 +133,11 @@ person = transaction.Stream<Person>(
     new CommandParameterValues {{"name", "Donald"}}
     ).Single();
 
-// SQL Server 2016 and above supports JSON_VALUE as a function. This can be used to query for data stored 
-// in the JSON blob at the end of the document.
-// For example, you can use JSON_VALUE to query a single field within the JSON. Or you can use OPENJSON
-// to query values in an array. The only downside to doing this of course is that you won't get to take 
-// much advantage of indexes.
+// SQL Server 2016 and above supports JSON_VALUE as a function. This can be used to 
+// query for data stored in the JSON blob at the end of the document.
+// For example, you can use JSON_VALUE to query a single field within the JSON. 
+// Or you can use OPENJSON to query values in an array. The only downside to doing 
+// this of course is that you won't get to take much advantage of indexes.
 person = transaction.TableQuery<Person>()
     .Where(@"
        exists (SELECT value FROM OPENJSON([JSON],'$.Tags') where value = @tag1) and 

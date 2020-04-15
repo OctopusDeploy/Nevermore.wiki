@@ -10,10 +10,10 @@ class Person
     public string LastName { get; set; }
     public string Email { get; set; }
     
-    // Documents can have all kinds of things on them, including arrays, nested properties, and more. 
+    // Documents can have all kinds of things on them, including arrays, 
+    // nested properties, and more. 
     // All these properties will be stored in the JSON blob.
-    public HashSet<string> Tags { get; } = new HashSet<string>();
-    
+    public HashSet<string> Tags { get; } = new HashSet<string>();    
     public int[] LuckyNumbers { get; set; }
 }
 ```

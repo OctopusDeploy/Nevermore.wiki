@@ -181,13 +181,62 @@ var result = transaction.Stream<Result>(
 ```
 
 > **`Load`, `TableQuery`, `Stream`? Which one do I use?**
+> 
 > Here's the deal:
->  - Load returns a document given an ID
->  - TableQuery returns documents, and helps you build a query
->  - With Stream, you provide the SQL, and it can return whatever you like
+> 
+> `Load` and `TableQuery`, `Insert`, `Update`, `Delete`, and so on only work on documents. That is, a class with a `DocumentMap`. They are stored on a table with a JSON column, and reading them involves deserializing the JSON. 
+> 
+> With `Stream`, you provide the SQL, and it can return whatever you like. It can map the result to a tuple, arbitrary class or document (so long as you include the JSON column). You just can't insert/update/delete them. 
 
 ## Updates, deletes, and so on
 
 On the `IRelationalTransaction` you'll also find lots of other methods, like `Update(document)` or `Delete(document)`. They work as you'd expect. 
+
+## Dropping down
+
+Nevermore is inspired by Dapper. Methods like `Stream` and `Load` are convenient wrappers, but we don't want to hide SQL from you. The `IRelationalTransaction` in Nevermore also exposes some lower-level operations. Don't be afraid to use them if the situation calls for it. 
+
+```csharp
+transaction.ExecuteNonQuery("insert into Foo (Id, Name) values (@id, @name)", 
+   new CommandParameterValues 
+   {
+       { "id", 7 },
+       { "name", "Bobby tables" }
+   });
+
+var count = transaction.ExecuteScalar("select count(*) from Machine");
+
+using var reader = transaction.ExecuteReader("select * from SomeTable");
+while (reader.Read()) // ...
+```
+
+## Async
+
+Nevermore provides full async support - for all the operations illustrated above, you'll find async versions too. 
+
+Before you go scattering `async`/`await` everywhere, you might want to reconsider. Using `async` with SQL Server often doesn't provide much of a benefit. It tends to work best when SQL Server is far away. 
+
+As a rule of thumb, use `async` in HTTP requests (e.g., in controller actions). If you have a long-running background job (e.g., during a deployment), default to the synchronous versions. 
+
+## Read vs. Write transactions
+
+A final note: in our examples above, we created a transaction using `BeginTransaction`. You can also call:
+
+```
+using var readTransaction = store.BeginReadTransaction();
+using var writeTransaction = store.BeginWriteTransaction();
+```
+
+A read transaction only has methods for reading from the database, although it does expose a handful of methods like `ExecuteNonQuery` which someone may use to write data. 
+
+A write transaction has both read and write operations (as you rarely write data without reading something first, and you want your reads to be in the same transactional scope). 
+
+The reason for using either is mostly to protect yourself. If you find yourself passing transactions to other functions, it's good to make the expectation clear. 
+
+For our website, Octofront, we use Azure SQL geo-replication to set up distributed read-only secondaries around the world. In our IOC container, if you inject an `IReadTransaction`, we resolve it from a relational store pointed at the read-only secondary. If you inject an `IWriteTransaction`, we resolve it from a store pointing at the primary database - which might be further away. 
+
+## Retries
+
+One final thing - Nevermore has built-in retry logic. Queries that result in `SELECT` and `DELETE` (like `Load`, `Stream`, `TableQuery`, `Delete`, etc.) will automatically retry if a transient connection error is detected. This behavior can be overridden when you create a transaction. 
 
 That completes the tour! 👋 

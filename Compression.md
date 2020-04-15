@@ -45,6 +45,10 @@ That's it!
 
 When inserting or updating data, Nevermore will use GZIP to write the compressed data to the table. When reading, Nevermore will use GZIP to read it back. 
 
+## Querying compressed data
+
+When you enable compression, Nevermore specifically uses Unicode encoding and GZIP because these are compatible with the `COMPRESS` and `DECOMPRESS` functions in SQL Server 2016. 
+
 If you are querying in SQL, and want to use `JSON_VALUE` for example, you still can. Just call the `DECOMPRESS` function in SQL 2016 or newer, and cast it to a string. 
 
 ```sql
@@ -53,7 +57,9 @@ select cast(DECOMPRESS([JSON]) as nvarchar(max)) from dbo.BigObjectCompressed
 
 ## Migration
 
-The `COMPRESS` function in SQL Server can be helpful for the migration. The basic plan would be:
+If you enable compression on a table that already has data, you need to migrate the data - you can't have some records uncompressed. 
+
+The `COMPRESS` function in SQL Server is helpful for the migration. The basic plan would be:
 
 1. Create a new table with all the same columns (`VariableSet2`), but make the JSON column `varbinary(max)`
 2. Do an insert into/select from, calling `COMPRESS` over the `[JSON]` column
@@ -73,3 +79,8 @@ insert into dbo.LicenseKeys2
  )
 select Id, Col1, Col2, .... COMPRESS([JSON]) from dbo.LicenseKey
 ```
+
+Further reading:
+
+ - [Compress function](https://docs.microsoft.com/en-us/sql/t-sql/functions/compress-transact-sql?view=sql-server-ver15)
+ - [Decompress function](https://docs.microsoft.com/en-us/sql/t-sql/functions/decompress-transact-sql?view=sql-server-ver15)

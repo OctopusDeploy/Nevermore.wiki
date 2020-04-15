@@ -241,4 +241,4 @@ For our website, Octofront, we use Azure SQL geo-replication to set up distribut
 
 One final thing - Nevermore has built-in retry logic. Queries that result in `SELECT` and `DELETE` (like `Load`, `Stream`, `TableQuery`, `Delete`, etc.) will automatically retry if a transient connection error is detected. This behavior can be overridden when you create a transaction. 
 
-That completes the tour! 👋 
+That completes the tour, you are now a Certified Nevermore Expert. All the best and good luck! 👋 

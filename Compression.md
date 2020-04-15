@@ -17,7 +17,7 @@ The benefits of compression are:
 
 The downside, of course, is CPU time spent compressing and decompressing when reading data. 
 
-In testing with a local SQLEXPRESS and a 120K document with a 50% compression ratio, these benefits canceled each other out. 
+In testing with (local)\SQLEXPRESS and a 120K document with a 50% compression ratio, these benefits canceled each other out. 
 
 | Compressed |      Mean |     Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
 |----------- | ---------:|----------:|----------:|--------:|--------:|------:|----------:|

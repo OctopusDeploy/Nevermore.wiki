@@ -69,6 +69,8 @@ var store = new RelationalStore(config);
 
 > There are a lot of other things you can do with the `RelationalStoreConfiguration`, but most of it is for advanced usage (things like configuring how JSON is serialized, or how we map database types to CLR types). 
 
+## Inserting
+
 Let's create a document!
 
 ```csharp
@@ -80,8 +82,12 @@ transaction.Insert(person);
 transaction.Commit();
 
 // ID's are assigned automatically when the Insert call completes.
+// Alternatively, if your Id property is settable, you can set it 
+// yourself
 person.Id.Should().Be("Persons-1");
 ```
+
+## Loading
 
 If you know the ID of the document you want (e.g., it's in a URL query string), you can `Load` it:
 

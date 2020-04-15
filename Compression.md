@@ -33,6 +33,7 @@ But SQL Server rarely runs on the same machine. In those cases, compression make
 
 100mbps is very high. In Octofront, it's unlikely we get that when talking from our web apps to the SQL Azure database for example. I suspect the same will be true for Octopus Cloud. 
 
+
 ## Enabling compression
 
 To use compression, you need to:

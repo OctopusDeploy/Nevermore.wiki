@@ -74,7 +74,14 @@ var store = new RelationalStore(config);
 Let's create a document!
 
 ```csharp
-var person = new Person {FirstName = "Donald", LastName = "Duck", Email = "donald.duck@disney.com", Tags = {"duck", "disney", "\u2103"}, LuckyNumbers = new[] { 7, 13 }};
+var person = new Person 
+{
+    FirstName = "Donald", 
+    LastName = "Duck", 
+    Email = "donald.duck@disney.com", 
+    Tags = {"duck", "disney", "\u2103"}, 
+    LuckyNumbers = new[] { 7, 13 }
+};
 
 // BeginTransaction creates a SQL transaction around this scope
 using var transaction = store.BeginTransaction();
@@ -132,7 +139,9 @@ person = transaction.Stream<Person>(
 // to query values in an array. The only downside to doing this of course is that you won't get to take 
 // much advantage of indexes.
 person = transaction.TableQuery<Person>()
-    .Where("exists (SELECT value FROM OPENJSON([JSON],'$.Tags') where value = @tag1) and exists (SELECT value FROM OPENJSON([JSON],'$.Tags') where value = @tag2)")
+    .Where(@"
+       exists (SELECT value FROM OPENJSON([JSON],'$.Tags') where value = @tag1) and 
+       exists (SELECT value FROM OPENJSON([JSON],'$.Tags') where value = @tag2)")
     .Parameter("tag1", "wb")
     .Parameter("tag2", "duck")
     .FirstOrDefault();

@@ -22,7 +22,7 @@ Note that the class has some properties with arrays or hashsets - things that do
 
 This allows documents to store other nested classes as well. For example, imagine an "order", with a list of line items, where each line item is an object. All of this data would be serialized and stored in the JSON column. 
 
-Every document type gets a SQL table. Here's a script that creates the SQL table we'll use for this document. 
+Each document type gets a SQL table. Here's a script that creates the SQL table we'll use for this document. 
 
 ```sql
 CREATE TABLE [Person] (

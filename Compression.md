@@ -19,14 +19,14 @@ The downside, of course, is CPU time spent compressing and decompressing when re
 
 In testing with (local)\SQLEXPRESS and a 120K document with a 50% compression ratio, these benefits canceled each other out. 
 
-| Compressed |      Mean |     Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
+| GZIP       |      Mean |     Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
 |----------- | ---------:|----------:|----------:|--------:|--------:|------:|----------:|
 |      False |  1.560 ms | 0.2761 ms | 0.0151 ms | 64.4531 | 29.2969 |     - | 357.26 KB |
 |       True |  1.703 ms | 0.3508 ms | 0.0192 ms | 66.4063 | 31.2500 |     - | 356.59 KB |
 
 But SQL Server rarely runs on the same machine. In those cases, compression makes a big difference. Here's the same test running when using [NetLimiter](https://www.netlimiter.com/) to limit bandwidth in/out of SQLEXPRESS to 100mbps:
 
-| Compressed |       Mean |    Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
+| GZIP       |       Mean |    Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
 |----------- | ----------:|---------:|----------:|--------:|--------:|------:|----------:|
 |      False |  21.242 ms | 1.637 ms | 0.0898 ms | 62.5000 | 31.2500 |     - | 357.29 KB |
 |       True |   7.756 ms | 1.099 ms | 0.0602 ms | 62.5000 | 23.4375 |     - |  356.6 KB |

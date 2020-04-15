@@ -27,4 +27,5 @@
 
 **Misc**
 
+* [Performance](Performance)
 * [12.0 Migration](Nevermore-12-Migration)

@@ -48,16 +48,15 @@ store.Configuration.TypeHandlerRegistry.Register(new UriTypeHandler());
 
 ## When are type handlers called?
 
-Your type handler will be called everywhere that we need to convert to/from the CLR types you support, and SQL types. 
+Your type handler will be called everywhere that we need to convert to/from the CLR types you support, and SQL types. Essentially, any time we find ourselves with a `DbDataReader` trying to figure out how to map a column to a type (e.g., for a property, a contructor parameter, etc.) we will call your type handler. 
 
 That includes:
 
  - When reading documents with `Load`, `TableQuery`, and so on as we translate result set columns to properties
  - When writing documents with `Insert`, `Update`, etc. as we translate property values to column parameters
  - When reading tuples, plain old classes, etc. using `Stream`
- - When you use `ExecuteScalar`.
 
-`CanConvert` is typically called once, and cached. Nevermore remembers which type handler to use for each type, to speed up querying. 
+`CanConvert` is typically called once, and cached. Nevermore remembers which type handler to use for each type, to speed up queries. 
 
 ## What can you not do with type handlers?
 

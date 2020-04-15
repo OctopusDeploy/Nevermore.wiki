@@ -20,3 +20,5 @@
 * [Type Handlers](Type-Handlers)
 * [Instance Type Resolvers](Instance-Type-Resolvers)
 * [Hooks](Hooks)
+
+[Migrating to Nevermore 12.0]

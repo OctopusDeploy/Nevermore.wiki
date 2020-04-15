@@ -62,12 +62,14 @@ That includes:
 
 You cannot supply type handlers for basic types like `string` or `DateTime`. These fields are very common, and Nevermore builds expression trees that know how to deal with them as efficiently as possible. 
 
+## ITypeHandler vs. IPropertyReaderWriter
+
 With a type handler, you return an instance of the type. Nevermore then uses `IPropertyReaderWriter` when setting the value your type handler returns to set it on the property. 
 
 In pseudocode:
 
 ```
-readerWriter.Write(documentInstance, typeHandler.ReadDatabase(reader, index));
+propertyReaderWriter.Write(documentInstance, typeHandler.ReadDatabase(reader, index));
 ```
 
-If you want to control how the value is *set on the target object property*, you need to use an `IPropertyReaderWriter` and set it as part of the `DocumentMap`. 
+If you want to control how the value is *set on the target object property*, you need to use an `IPropertyReaderWriter` and set it as part of the `DocumentMap`. Otherwise, Nevermore will simply call the property setter and pass the value your `TypeHandler` returns. 

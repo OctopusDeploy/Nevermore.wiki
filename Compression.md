@@ -8,7 +8,7 @@ Much of the data in JSON documents is repetitive. Property names, types and ID's
 
 In Octofront, for example, the `LicenseKeys` table keeps a history of the changes made to each license key. Each history entry has a type, date, and some properties. Those strings are repeated potentially hundreds of times. Compressing this data reduces the size of the table at the time of writing from 435 MB to 118 MB.
 
-Good examples to try in Octopus would be `Variables`, `DeploymentProcess`. Bigger documents with collections as properties. 
+Good example to try in Octopus would be `Variables`, `DeploymentProcess`. Bigger documents with collections as properties. 
 
 The benefits of compression are:
 
@@ -17,22 +17,21 @@ The benefits of compression are:
 
 The downside, of course, is CPU time spent compressing and decompressing when reading data. 
 
-In testing with a local SQLEXPRESS and documents of different sizes with a 50% compression ratio, these benefits canceled each other out. 
+In testing with a local SQLEXPRESS and a 120K document with a 50% compression ratio, these benefits canceled each other out. 
 
-|            Method | Compressed |      Mean |     Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
-|------------------ |----------- | ---------:|----------:|----------:|--------:|--------:|------:|----------:|
-| 'Load big object' |      False |  1.560 ms | 0.2761 ms | 0.0151 ms | 64.4531 | 29.2969 |     - | 357.26 KB |
-| 'Load big object' |       True |  1.703 ms | 0.3508 ms | 0.0192 ms | 66.4063 | 31.2500 |     - | 356.59 KB |
+| Compressed |      Mean |     Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
+|----------- | ---------:|----------:|----------:|--------:|--------:|------:|----------:|
+|      False |  1.560 ms | 0.2761 ms | 0.0151 ms | 64.4531 | 29.2969 |     - | 357.26 KB |
+|       True |  1.703 ms | 0.3508 ms | 0.0192 ms | 66.4063 | 31.2500 |     - | 356.59 KB |
 
-But SQL Server rarely runs on the same machine. In those cases, compression makes a big difference. Here's the same test running when using NetLimiter to limit bandwidth in/out of SQLEXPRESS to 100mbps:
+But SQL Server rarely runs on the same machine. In those cases, compression makes a big difference. Here's the same test running when using [NetLimiter](https://www.netlimiter.com/) to limit bandwidth in/out of SQLEXPRESS to 100mbps:
 
-|            Method | Compressed |       Mean |    Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
-|------------------ |----------- | ----------:|---------:|----------:|--------:|--------:|------:|----------:|
-| 'Load big object' |      False |  21.242 ms | 1.637 ms | 0.0898 ms | 62.5000 | 31.2500 |     - | 357.29 KB |
-| 'Load big object' |       True |   7.756 ms | 1.099 ms | 0.0602 ms | 62.5000 | 23.4375 |     - |  356.6 KB |
+| Compressed |       Mean |    Error |    StdDev |   Gen 0 |   Gen 1 | Gen 2 | Allocated |
+|----------- | ----------:|---------:|----------:|--------:|--------:|------:|----------:|
+|      False |  21.242 ms | 1.637 ms | 0.0898 ms | 62.5000 | 31.2500 |     - | 357.29 KB |
+|       True |   7.756 ms | 1.099 ms | 0.0602 ms | 62.5000 | 23.4375 |     - |  356.6 KB |
 
-100mbps is very high. In Octofront, it's unlikely we get that when talking from our web apps to the SQL Azure database for example. I suspect the same will be true for Octopus Cloud. 
-
+100mbps is probably a real-world best case too. In Octofront, it's unlikely we get that when talking from our web apps to the SQL Azure database for example. I suspect the same will be true for Octopus Cloud. Customer networks may be different, but I'd expect it might make a considerable impact for many of them. 
 
 ## Enabling compression
 
@@ -43,7 +42,7 @@ To use compression, you need to:
 
 That's it!
 
-When inserting or updating data, Nevermore will use GZIP to write the compressed data to the table. When reading, Nevermore will use GZIP to read it back. 
+When inserting or updating data, Nevermore will use GZIP to write compressed data to the table. When reading, Nevermore will use GZIP to read it back. 
 
 ## Querying compressed data
 
@@ -79,6 +78,10 @@ insert into dbo.LicenseKeys2
  )
 select Id, Col1, Col2, .... COMPRESS([JSON]) from dbo.LicenseKey
 ```
+
+## Why not...
+
+We could have chosen other approaches for compression - using BSON instead of JSON, using UTF8 (support coming in SQL 2019) rather than Unicode, and using a better compression algorithm than GZIP. However, those would make it difficult to use any of the data from within SQL directly. The compatibility and migration benefits of this setup seem to be the optimal balance. 
 
 Further reading:
 

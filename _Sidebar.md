@@ -22,4 +22,6 @@
 * [Type Resolvers](Instance-Type-Resolvers)
 * [Hooks](Hooks)
 
-[Migrating to Nevermore 12.0](Nevermore-12-Migration)
+**Misc**
+
+* [12.0 Migration](Nevermore-12-Migration)

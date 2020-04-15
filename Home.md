@@ -15,3 +15,5 @@ Nevermore has some simple principles:
 👋 If you're new to Nevermore, see [the quickstart](Quickstart). 
 
 😕 If you're wondering why we use Nevermore and not something else, see [Why Nevermore?]()
+
+For everything else, check the sidebar on the left.

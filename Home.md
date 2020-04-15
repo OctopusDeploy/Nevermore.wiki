@@ -12,3 +12,6 @@ Nevermore has some simple principles:
  - All other properties are stored in a JSON column
  - If you run on SQL Server 2016 and above, you can query the JSON blob using SQL Server's JSON_VALUE functions.
 
+👋 If you're new to Nevermore, see [the quickstart](Quickstart). 
+
+😕 If you're wondering why we use Nevermore and not something else, see [Why Nevermore?]()

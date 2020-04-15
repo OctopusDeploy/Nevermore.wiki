@@ -164,7 +164,7 @@ var result = transaction.Stream<(string LastName, int Count)>(
 
 Or a query that returns an arbitrary class without a document map:
 
-```
+```csharp
 class Result
 {
     public string FullName { get; set; }
@@ -179,3 +179,10 @@ var result = transaction.Stream<Result>(
       order by FirstName"
 ).First();
 ```
+
+> **`Load`, `TableQuery`, `Stream`? Which one do I use?**
+> Here's the deal:
+>  - Load returns a document given an ID
+>  - TableQuery returns documents, and helps you build a query
+>  - With Stream, you provide the SQL, and it can return whatever you like
+

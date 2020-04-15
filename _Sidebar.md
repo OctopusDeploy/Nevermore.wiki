@@ -9,10 +9,10 @@
 **Getting started**
 
 * [Setting up](Setting-up)
-* [Documents and conventions](Documents-and-conventions)
-* [Document maps](Document-maps)
-* [Inserting/Updating/Deleting](Writing)
+* [Documents](Documents)
+* [Document Maps](Document-maps)
 * [Querying](Querying)
+* [Writing data](Writing)
 
 ***
 

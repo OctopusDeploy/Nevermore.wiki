@@ -201,3 +201,28 @@ while reading the data reader...
        assume it's a string, and call the InstanceTypeResolver
 ```
 
+This means that if you have a base class like:
+
+```csharp
+class Account
+{
+    public AccountType Type { get; }
+} 
+``
+
+And it's mapped as a column in your `DocumentMap`:
+
+```csharp
+class AccountMap : DocumentMap<Account>
+{
+    public AccountMap()
+    {
+        // ...
+        Column(a => a.Type).SaveOnly();
+    }
+}
+```
+
+Your `IInstanceTypeResolver` will be passed an enum instead of the raw string from the database.
+
+If you have a custom `ITypeHandler` for the property type (e.g., a Uri or tiny type), your `ITypeHandler` will be called first, can convert the DB type to the CLR type, then your `IInstanceTypeResolver` will get that converted value.

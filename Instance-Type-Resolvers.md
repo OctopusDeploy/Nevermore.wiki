@@ -55,7 +55,7 @@ Note that the `Type` property is stored as a column, and it comes before the `[J
 
 Our `DocumentMap` is:
 
-```
+```csharp
 class AccountMap : DocumentMap<Account>
 {
     public AccountMap()
@@ -74,7 +74,7 @@ You could do this in a few ways. You could have a single type resolver that know
 
 Alternatively, you can create handlers for each document. They will be called in order, and each gets a chance to see if it knows how to map the given type. 
 
-```
+```csharp
 class AwsAccountTypeResolver : IInstanceTypeResolver
 {
     public Type Resolve(Type baseType, object typeColumnValue)

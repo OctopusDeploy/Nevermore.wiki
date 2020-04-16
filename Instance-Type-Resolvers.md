@@ -208,7 +208,7 @@ class Account
 {
     public AccountType Type { get; }
 } 
-``
+```
 
 And it's mapped as a column in your `DocumentMap`:
 

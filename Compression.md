@@ -4,6 +4,8 @@ Nevermore historically and by default assumes the JSON is stored as text (in an 
 
 Rather than storing documents as text, Nevermore 12.0+ supports **compressing the JSON**. 
 
+With compression enabled, your JSON is stored in a `varbinary(max)` column called `JSONBlob`. The data is compressed with GZIP. If you find yourself trying to query it in SQL, you'll be glad to know that SQL 2016 knows how to work with GZIP data using its `[COMPRESS()](https://docs.microsoft.com/en-us/sql/t-sql/functions/compress-transact-sql?view=sql-server-ver15)` and `[DECOMPRESS()](https://docs.microsoft.com/en-us/sql/t-sql/functions/decompress-transact-sql?view=sql-server-ver15)` functions. 
+
 ## Why use compression?
 
 Much of the data in JSON documents is repetitive. Property names, types and ID's are repeated over and over. 

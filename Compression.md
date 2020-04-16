@@ -16,13 +16,12 @@ Bigger documents with collections as properties will naturally mean repeating ma
 
 The benefits of compression are:
 
- 1. Less space used in the database
- 2. Less space used in data transfer over the network (in the SQL data reader)
+ * 🔢 Less space used in the database
+ * 🌍 Less space used in data transfer over the network (in the SQL data reader)
 
 The downside, of course, is:
 
- 1. CPU time spent compressing and decompressing when reading data
- 2. Loss of the ability to use features like JSON_VALUE
+ * 🕐 CPU time spent compressing and decompressing when reading data
 
 In testing with (local)\SQLEXPRESS and a 120K document with a 50% compression ratio, these benefits canceled each other out. 
 

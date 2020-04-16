@@ -1,0 +1,143 @@
+When you query a document, Nevermore will call the JSON serializer and ask it to deserialize your document into the .NET type that your document map is for. 
+
+However, there may be times where you want to return a different type. An example of this is where you use inheritance to allow parts of your application to be extended. For example, in Octopus, we want extensions to be able to provide different types of accounts. We have a base class, and a table, but we don't know the implementations. 
+
+To model a scenario like this, the rules are:
+
+* All documents in the hierarchy must be stored in the same table
+* There should only be one `DocumentMap`, for the base type
+* Your table or select statements must return a column named `Type`, and it must come before your `[JSON]` column
+
+You can then provide an `IInstanceTypeResolver` that returns different types depending on the value of the `Type` column. 
+
+## Example
+
+As an example, let's imagine we have this document model:
+
+```csharp
+abstract class Account
+{
+    public string Id { get; set; }
+    
+    public string Name { get; set; }
+    
+    // This property doesn't need to exist on the document, but you do at least need a column in the result set
+    // called `Type` which is a string. Alternatively, you can define it here and map it. If you map it, it 
+    // doesn't have to be called Type, and you can use enums or other types to manage it. 
+    public abstract string Type { get; }
+}
+
+class AzureAccount : Account
+{
+    public string AzureSubscriptionId { get; set; }
+    public override string Type => "Azure";
+}
+
+class AwsAccount : Account
+{
+    public string SecretKey { get; set; }
+    public override string Type => "AWS";
+}
+```
+
+We are going to store it on this table:
+
+```sql
+create table Account (Id nvarchar(200), Name nvarchar(200), Type nvarchar(50), [JSON] nvarchar(max))
+```
+
+Note that the `Type` property is stored as a column, and it comes before the `[JSON]` column. 
+
+Our `DocumentMap` is:
+
+```
+class AccountMap : DocumentMap<Account>
+{
+    public AccountMap()
+    {
+        // You could define the property with a different name, and just map 
+        // it to a column called Type if you want
+        Column(a => a.Name);
+        Column(a => a.Type).SaveOnly();
+    }
+}
+```
+
+You then provide an `IInstanceTypeResolver` that knows how to map the different values in the `Type` column to different CLR types. 
+
+You could do this in a few ways. You could have a single type resolver that knows how to map all values in the `Type` column to every possible concrete type. That might make sense if all the documents are defined in the same codebase. 
+
+Alternatively, you can create handlers for each document. They will be called in order, and each gets a chance to see if it knows how to map the given type. 
+
+```
+class AwsAccountTypeResolver : IInstanceTypeResolver
+{
+    public Type Resolve(Type baseType, object typeColumnValue)
+    {
+        if (!typeof(Account).IsAssignableFrom(baseType))
+            return null;
+
+        if ((string) typeColumnValue == "AWS")
+            return typeof(AwsAccount);
+
+        return null;
+    }
+}
+
+class AzureAccountTypeResolver : IInstanceTypeResolver
+{
+    public Type Resolve(Type baseType, object typeColumnValue)
+    {
+        if (!typeof(Account).IsAssignableFrom(baseType))
+            return null;
+
+        if ((string) typeColumnValue == "Azure")
+            return typeof(AzureAccount);
+        
+        return null;
+    }
+}
+```
+
+## Writing data
+
+Writing data is easy - just new up the types and save them as you would expect. 
+
+```csharp
+using var transaction = Store.BeginTransaction();
+transaction.Insert(new AwsAccount { Name = "My AWS account", SecretKey = "keys9812"});
+transaction.Insert(new AzureAccount { Name = "My Azure account", AzureSubscriptionId = "sub128721"});
+transaction.Commit();
+```
+
+Updating works the same way.
+
+## Querying
+
+You can load them back out with the concrete type:
+
+```csharp
+transaction.Load<AwsAccount>("Accounts-1").SecretKey.Should().Be("keys9812");
+```
+
+Or you can load them with the base type, but the result will be a concrete type:
+
+```csharp
+transaction.Load<Account>("Accounts-1").Should.BeOfType<AwsAccount>();
+```
+
+You can query against the base class, or against the concrete classes:
+
+```csharp
+// Get all accounts, no matter the type
+var accounts = transaction.Query<Account>().ToList();
+
+// Just AWS accounts. You can do this, but it will actually read all `Account` objects, then
+// discard those that don't match the type. So we pay the cost to fetch and 
+// deserialize them just to ignore them.
+var accounts = transaction.Query<AwsAccount>().ToList();   // Just AwsAccounts
+
+// A faster way is to query against the type - it's a column after all
+accounts = transaction.Query<AwsAccount>().Where(a => a.Type == "AWS").ToList();
+accounts.Count.Should().Be(1);
+```

@@ -155,6 +155,10 @@ accounts.Count.Should().Be(1);
 
 ## Graceful fallbacks
 
+When reading, if the value of the `Type` column is null for a given row, Nevermore will not consult the type resolvers, and instead continue reading using the type you queried. If your base type is abstract, you'll get:
+
+> Type is an interface or abstract class and cannot be instantiated
+
 If Nevermore reads a non-null `Type` value, but can't find a concrete type (that is, no instance type resolver is registered that knows how to handle the value), it will throw a nice exception:
 
 > The type column has a value of 'dunno' (String), but no type resolver was able to map it to a concrete type to deserialize. Either register an instance type resolver that knows how to interpret the value, or consider fixing the data.

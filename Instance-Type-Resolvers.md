@@ -48,7 +48,13 @@ class AwsAccount : Account
 We are going to store it on this table:
 
 ```sql
-create table Account (Id nvarchar(200), Name nvarchar(200), Type nvarchar(50), [JSON] nvarchar(max))
+create table Account 
+(
+  Id nvarchar(200), 
+  Name nvarchar(200), 
+  Type nvarchar(50), 
+  [JSON] nvarchar(max)
+)
 ```
 
 Note that the `Type` property is stored as a column, and it comes before the `[JSON]` column. 

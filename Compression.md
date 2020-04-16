@@ -10,12 +10,12 @@ Much of the data in JSON documents is repetitive. Property names, types and ID's
 
 In Octofront, for example, the `LicenseKeys` table keeps a history of the changes made to each license key. Each history entry has a type, date, and some properties. Those strings are repeated potentially hundreds of times. Compressing this data reduces the size of the table at the time of writing from 435 MB to 118 MB.
 
-Good example to try in Octopus would be `Variables` and `DeploymentProcess`. Bigger documents with collections as properties will naturally mean repeating many of the same strings. 
+Bigger documents with collections as properties will naturally mean repeating many of the same strings. 
 
 The benefits of compression are:
 
  1. Less space used in the database
- 2. Less space used in data transfer
+ 2. Less space used in data transfer over the network (in the SQL data reader)
 
 The downside, of course, is:
 
@@ -72,39 +72,54 @@ The second two are for when you've got documents with data in them already, and 
 
 ## How it works
 
-When inserting or updating data, Nevermore will use the JSON serializer to write it as UTF-8, and `GZipStream` the result, to store in the column.
+When inserting or updating data, Nevermore will use the JSON serializer to encode it as unicode, and `GZipStream` the result, to store in the `JSONBlob` column.
 
-When reading, Nevermore will use `GZipStream` to read it back, again assuming the result is UTF-8. 
+When reading, Nevermore will use `GZipStream` to read it back, again assuming the result is unicode. 
 
-## Querying compressed data
+## Querying compressed data in SQL
 
 Data in the columns is stored compressed using GZIP, which means you _can_ use the `COMPRESS` and `DECOMPRESS` functions in SQL Server 2016 to interact with it. 
 
-However, the text within the GZIP stream is encoded using UTF-8, while SQL Server naturally uses UCS-2 (similar, but not quite the same as UTF-16).
+To use functions like `JSON_VALUE`, just decompress the data first:
 
-In fact, dealing with text encodings in SQL is such a mess that we had a choice to make:
+```sql
+select * from dbo.Person 
+    where JSON_VALUE(CAST(DECOMPRESS([JSONBlob]) as nvarchar(max)), '$.Name') = @name
+```
 
- - Use UTF-8, which uses half as many bytes, and works naturally with `System.Text.Json`, or:
- - Have Nevermore read and write data in the encoding format SQL naturally understands, which may not actually work anyway
 
-The whole thing is a bit of a mess: if the database collation has _SC at the end, you can use UTF-16. SQL 2019 adds UTF-8 support, but you get it by changing your collation again. We just can't predict what it will be. 
-
-So at this point, it's probably best to assume that if you enable compression, you can't use `JSON_VALUE` or other functions from within SQL to interact with the JSON anymore.
 
 ## Migration
 
-If you enable compression on a table that already has data, you need to migrate the data - you can't have some records uncompressed. 
+If you enable compression on a table that already has data, you need to migrate the data. There are three options. 
 
-The `COMPRESS` function in SQL Server would have been helpful for the migration, except the text will remain encoded with whatever the collation in SQL is, which Nevermore might not be able to read. The basic plan would need to be:
+You can use the `COMPRESS` function in SQL Server 2016 to do this for you easily. 
 
-1. Create a new table with all the same columns (`VariableSet2`), but make the JSON column `varbinary(max)`
-2. From C#, do an insert into/select from
-3. Drop the old table and any indexes on it, and rename the new table
-4. Add indexes to the new table
+```sql
+-- First, add a column named `JSONBlob` of type `varbinary(max)`. 
+alter table dbo.Person add JSONBlob varbinary(max) null
+go
+
+update dbo.Person set JSONBlob = COMPRESS([JSON])
+
+-- Either null the [JSON] column, or drop it
+update dbo.Person set [JSON] = null
+```
+
+The benefit of this approach is you can drop the old column and switch to `CompressedOnly` in code.
+
+This should work quickly on small tables, but could take longer on big tables. From #98:
+
+> On a table with 1GB of JSON and 64,000 rows (VariableSet). It completed in 78 seconds and compressed size was 280MB.
+> The events table, 3.2GB, 1,700,000 rows took 10 minutes
+
+So the second approach is to use one of the "Mixed" JSON storage modes, which will transparently do this for you as you load and write documents. 
+
+A third hybrid approach would be run code in the background that loads and writes each document back. This will slowly compress all the records, but users will still be able to interact with the application. 
 
 ## Why not...
 
-We could have chosen other approaches for compression - using BSON instead of JSON, or using a better compression algorithm than GZIP. However, those would make it difficult to use any of the data from within SQL directly. The compatibility and migration benefits of this setup seem to be the optimal balance. 
+We could have chosen other approaches for compression - using BSON instead of JSON, or using a better compression algorithm than GZIP. Not having to use the 2-byte encoding for Unicode would have been very nice. However, those would make it difficult to use any of the data from within SQL directly (SQL doesn't support UTF-8, and even in SQL 2019 when it does, it will be collation dependent). The compatibility and migration benefits of this setup seem to be the optimal balance. 
 
 Further reading:
 

@@ -1,6 +1,8 @@
-JSON documents can be big! When JSON is stored as text (in an `nvarchar(max)` column), Nevermore comes up with different strategies for reading it, based on whether the table always has smaller documents (<1K) or not. 
+JSON documents can be big! 📄 
 
-However, Nevermore also supports **compressing the JSON**. 
+Nevermore historically and by default assumes the JSON is stored as text (in an `nvarchar(max)` column), and this makes sense for documents that are small. There are some optimizations in the Nevermore 12.0+ that make it work better for larger documents, but it's still a lot of data to shuffle back and forth. 
+
+Rather than storing documents as text, Nevermore 12.0+ supports **compressing the JSON**. 
 
 ## Why use compression?
 
@@ -40,11 +42,33 @@ But SQL Server rarely runs on the same machine. In those cases, compression make
 
 To use compression, you need to:
 
-1. Change the JSON column type to `varbinary(max)`. (See tips on migrations below). 
-2. In your `DocumentMap`, set `Compressed` to `true`. 
+1. Add a `[JSONBlob]` column of type `varbinary(max)`
+2. In your `DocumentMap`, set the `JsonStorageFormat` property. 
 3. Migrate the data somehow
 
-That's it!
+Here's an example of a document map: 
+
+```csharp
+public class BigDocumentMap : DocumentMap<BigDocument>
+{
+    public BigDocumentMap()
+    {
+        Column(m => m.Name);
+        Column(m => m.Type);
+        JsonStorageFormat = JsonStorageFormat.CompressedOnly;
+    }
+}
+```
+
+There are four options for `JsonStorageFormat`. The first two are for when you're creating a new type of document:
+
+ - **TextOnly**: The default. Use when you only have a `[JSON]` column.
+ - **CompressedOnly**: Use when you only have a `[JSONBlob]` column.
+
+The second two are for when you've got documents with data in them already, and you can't do a big-bang migration. Nevermore supports automatic migration for each document as you load and save it. 
+
+ - **MixedPreferCompressed**: Use when you have both `[JSONBlob]` and `[JSON]` columns, and want data in the `[JSON]` column to be migrated to the `[JSONBlob]` column
+ - **MixedPreferText**: Use when you have both `[JSONBlob]` and `[JSON]` columns, and want data in the `[JSONBlob]` column to be migrated to the `[JSON]` column.
 
 ## How it works
 

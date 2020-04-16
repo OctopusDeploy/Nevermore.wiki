@@ -137,9 +137,63 @@ var accounts = transaction.Query<Account>().ToList();
 // Just AWS accounts. You can do this, but it will actually read all `Account` objects, then
 // discard those that don't match the type. So we pay the cost to fetch and 
 // deserialize them just to ignore them.
-var accounts = transaction.Query<AwsAccount>().ToList();   // Just AwsAccounts
+var accounts = transaction.Query<AwsAccount>().ToList();
 
 // A faster way is to query against the type - it's a column after all
 accounts = transaction.Query<AwsAccount>().Where(a => a.Type == "AWS").ToList();
 accounts.Count.Should().Be(1);
+```
+
+## Graceful fallbacks
+
+If Nevermore reads a non-null `Type` value, but can't find a concrete type (that is, no instance type resolver is registered that knows how to handle the value), it will throw a nice exception:
+
+> The type column has a value of 'dunno' (String), but no type resolver was able to map it to a concrete type to deserialize. Either register an instance type resolver that knows how to interpret the value, or consider fixing the data.
+
+This is probably what you want if you provide all the types, as it probably means a bug in your data, or in your code. 
+
+However, if you're doing some kind of extensibility, you might want to have a more graceful fallback. 
+
+Type resolvers are called in order, so you can register a "fallback" resolver that has a higher `Order` property (the default is 0, and they are called in order):
+
+```csharp
+class UnknownAccount : Account
+{
+    public override string Type => "?";
+}
+
+class UnknownAccountTypeResolver : IInstanceTypeResolver
+{
+    // Runs after all other type handlers
+    public int Order => int.MaxValue;
+    
+    public Type Resolve(Type baseType, object typeColumnValue)
+    {
+        if (!typeof(Account).IsAssignableFrom(baseType))
+            return null;
+
+        return typeof(UnknownAccount);
+    }
+}
+```
+
+When this is registered, you'll get an `UnknownAccount` for any account where the `Type` property is unrecognized. Your UI logic can then handle this special type. 
+
+## Other types of... Types?
+
+If you provide a column mapping for the `Type` column, then it doesn't need to be a string. The logic looks something like this:
+
+```
+while reading the data reader...
+  if columnName == "Type":
+     is there a column mapping?
+     yes ->
+       great! we can see it's mapped to an enum or some other type
+       Are there any ITypeHandlers registered for that type? 
+          There are! Call them. Now instead of a string (or int, or whatever the DB column is) 
+          we have our concrete type. 
+       Now look for an InstanceTypeHandler that can process the type, and pass it the enum, class 
+       or whatever that the TypeHandler returned
+     no ->
+       assume it's a string, and call the InstanceTypeHandler
 ```

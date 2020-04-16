@@ -23,9 +23,12 @@ abstract class Account
     
     public string Name { get; set; }
     
-    // This property doesn't need to exist on the document, but you do at least need a column in the result set
-    // called `Type` which is a string. Alternatively, you can define it here and map it. If you map it, it 
-    // doesn't have to be called Type, and you can use enums or other types to manage it. 
+    // This property doesn't need to exist on the document, but you 
+    // do at least need a column in the result set called `Type` which 
+    // is a string. Alternatively, you can define it here and map it. If 
+    // you map it, it doesn't have to be called Type, and you can use 
+    // enums or other types to manage it. See the bottom of this page 
+    // for details.
     public abstract string Type { get; }
 }
 
@@ -107,8 +110,8 @@ Writing data is easy - just new up the types and save them as you would expect.
 
 ```csharp
 using var transaction = Store.BeginTransaction();
-transaction.Insert(new AwsAccount { Name = "My AWS account", SecretKey = "keys9812"});
-transaction.Insert(new AzureAccount { Name = "My Azure account", AzureSubscriptionId = "sub128721"});
+transaction.Insert(new AwsAccount { SecretKey = "keys9812"});
+transaction.Insert(new AzureAccount { AzureSubscriptionId = "sub128721"});
 transaction.Commit();
 ```
 
@@ -190,10 +193,10 @@ while reading the data reader...
      yes ->
        great! we can see it's mapped to an enum or some other type
        Are there any ITypeHandlers registered for that type? 
-          There are! Call them. Now instead of a string (or int, or whatever the DB column is) 
-          we have our concrete type. 
-       Now look for an InstanceTypeResolver that can process the type, and pass it the enum, class 
-       or whatever that the TypeHandler returned
+          There are! Call them. Now instead of a string (or int, 
+          or whatever the DB column is) we have our concrete type. 
+       Now look for an InstanceTypeResolver that can process the type, 
+       and pass it the enum, class or whatever that the TypeHandler returned
      no ->
        assume it's a string, and call the InstanceTypeResolver
 ```

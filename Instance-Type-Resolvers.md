@@ -192,8 +192,9 @@ while reading the data reader...
        Are there any ITypeHandlers registered for that type? 
           There are! Call them. Now instead of a string (or int, or whatever the DB column is) 
           we have our concrete type. 
-       Now look for an InstanceTypeHandler that can process the type, and pass it the enum, class 
+       Now look for an InstanceTypeResolver that can process the type, and pass it the enum, class 
        or whatever that the TypeHandler returned
      no ->
-       assume it's a string, and call the InstanceTypeHandler
+       assume it's a string, and call the InstanceTypeResolver
 ```
+

@@ -4,7 +4,7 @@ Nevermore is a micro-ORM that treats SQL Server as a document store.
 
 > "It's like Dapper, but with JSON"
 
-Nevermore has been used in production inside of Octopus Deploy since version 3.0 (work started in 2014), when we switched from RavenDB to SQL Server. We enjoyed using RavenDB and wanted to keep many of the document concepts, but found it was easier for customers to run Octopus on top of SQL Server, so we built Nevermore and switched Octopus from RavenDB to SQL Server. Learn more about [Why Nevermore](Why-Nevermore%3F).
+Nevermore has been used in production inside of Octopus Deploy since version 3.0 (work started in 2014), when we switched from RavenDB to SQL Server. We enjoyed using RavenDB and wanted to keep many of the document concepts, but found it was easier for customers to run Octopus on top of SQL Server. Learn more about [Why Nevermore](Why-Nevermore%3F).
 
 Nevermore has some simple principles:
 
@@ -17,6 +17,6 @@ Nevermore has some simple principles:
 
 👋 If you're new to Nevermore, see [the quickstart](Quickstart). 
 
-For everything else, check the sidebar on the left.
+For everything else, check the sidebar on the right.
 
 This documentation assumes you use Nevermore 12.0 onwards. If you use older versions of Nevermore, see the [migration guide](Nevermore-12-Migration).

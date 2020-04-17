@@ -21,7 +21,7 @@ class ReadOnlyHook : IHook
 }
 ```
 
-You then register your hook with the store:
+You then register your hook with the store. Hooks are called in the order in which they are registered. 
 
 ```csharp
 Configuration.HookRegistry.Register(new ReadOnlyHook());

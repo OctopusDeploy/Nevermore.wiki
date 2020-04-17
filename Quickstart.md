@@ -41,6 +41,16 @@ ALTER TABLE [Person] ADD CONSTRAINT [UQ_UniquePersonEmail] UNIQUE([Email])
 
 > ℹ️ It's a good practice to name your constraints (primary key and unique constraints above, for example) in case you need to drop or disable them later.
 
+## Install Nevermore
+
+If you haven't already, install Nevermore from NuGet:
+
+```
+Install-Package Nevermore -Version 11.1.1
+```
+
+## Mapping
+
 Nevermore maps your document class to the database table using a `DocumentMap`:
 
 ```csharp

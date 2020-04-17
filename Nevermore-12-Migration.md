@@ -12,9 +12,13 @@ Since the `Nevermore.Contracts` namespace no longer exists, you'll need to remov
 
 ## IId, INamed and IDocument
 
-These marker interfaces were provided by Nevermore.Contracts. You can either shim them:
+These marker interfaces were provided by `Nevermore.Contracts`. 
+
+You can delete these, as they are no longer needed.
+
+If for some reason you want to keep them, you can copy them from here:
 
 https://gist.github.com/PaulStovell/c2274018a1262506c120752e43db319c
 
-Or delete them. 
+I'd suggest you just delete them. 
 

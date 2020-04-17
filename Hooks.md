@@ -1,4 +1,4 @@
-**Hooks** provide a way for you to be notified when Nevermore is about to insert, update, or delete a document, or commit a transaction.
+Hooks provide a way for you to be notified when Nevermore is about to insert, update, or delete a document, or commit a transaction.
 
 Hooks are useful when you need to handle some cross-cutting concerns:
 

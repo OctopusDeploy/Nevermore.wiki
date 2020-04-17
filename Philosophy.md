@@ -8,6 +8,8 @@ Our design philosophy is that Nevermore should:
 * Embrace the fact that we're using SQL, not hide it
 * Reduce code needed for common scenarios, but have good escape hatches
 * Be "open for extension, closed for modification"
+* Use as many SQL features as we can, except where JSON/documents make more sense
+* Be *fast* and use as little memory as possible
 
 However, here's some things Nevermore is *not* trying to be:
 

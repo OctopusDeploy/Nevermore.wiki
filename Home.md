@@ -1,5 +1,7 @@
 Welcome to the Nevermore wiki! This is where we keep the documentation for Nevermore. 
 
+![Nevermore logo](https://github.com/OctopusDeploy/Nevermore/raw/7170eeeca9649b08a56a778e1211f30915bea932/assets/logo.png)
+
 Nevermore allows you to work with SQL Server as if it were a JSON document store. 
 
 Nevermore has been used in production inside of Octopus Deploy since version 3.0 (work started in 2014), when we switched from RavenDB to SQL Server. We enjoyed using RavenDB and wanted to keep many of the document concepts, but found it was easier for customers to run Octopus on top of SQL Server, so we built Nevermore and switched Octopus from RavenDB to SQL Server.

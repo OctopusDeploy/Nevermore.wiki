@@ -1,4 +1,4 @@
-### Check constraints on 
+### Consider using check constraints
 
 From SQL 2016, the `IsJson` function can be used to check that a document is valid JSON (though not that it has all the documents we expect). You *might* consider adding this as a constraint:
 

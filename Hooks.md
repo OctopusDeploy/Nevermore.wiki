@@ -12,7 +12,7 @@ For example, maybe certain documents should be "read-only" and cannot be edited.
 ```csharp
 class ReadOnlyHook : IHook 
 {
-    public void BeforeUpdate(object document, DocumentMap map, IWriteTransaction transaction)
+    public void BeforeUpdate(object document, DocumentMap map, IWriteTransaction trn)
     {
         if (document is IReadOnly)
             throw new Exception("This document is read-only!");

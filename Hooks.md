@@ -5,7 +5,28 @@ Hooks are useful when you need to handle some cross-cutting concerns:
 * To build an audit trail
 * To keep something else in sync when a document changes
 
-You create a hook by implementing `IHook`:
+You create a hook by implementing `IHook`. There are default implementations for each, so you only need to implement the method you want (see [default interface methods](https://docs.microsoft.com/en-us/dotnet/csharp/tutorials/default-interface-methods-versions)). 
+
+For example, maybe certain documents should be "read-only" and cannot be edited.
+
+```csharp
+class ReadOnlyHook : IHook 
+{
+    public void BeforeUpdate(object document, DocumentMap map, IWriteTransaction transaction)
+    {
+        if (document is IReadOnly)
+            throw new Exception("This document is read-only!");
+    }
+}
+```
+
+You then register your hook with the store:
+
+```csharp
+Configuration.HookRegistry.Register(new ReadOnlyHook());
+```
+
+Here are the methods you can implement:
 
 ```csharp
 public interface IHook
@@ -29,3 +50,4 @@ public interface IHook
     Task AfterCommitAsync(IWriteTransaction transaction);
 }
 ```
+

@@ -29,5 +29,5 @@
 
 * [Compression](Compression)
 * [Performance](Performance)
-* [Best Practices](Best-Practices)
+* [Advanced Tips](Advanced-Tips)
 * [12.0 Migration](Nevermore-12-Migration)

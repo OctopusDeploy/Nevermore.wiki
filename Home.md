@@ -1,6 +1,6 @@
 Welcome to the Nevermore wiki! This is where we keep the documentation for Nevermore. 
 
-![Nevermore logo](https://raw.githubusercontent.com/OctopusDeploy/Nevermore/7170eeeca9649b08a56a778e1211f30915bea932/assets/logo%402x.png|width=128)
+<img src="https://raw.githubusercontent.com/OctopusDeploy/Nevermore/7170eeeca9649b08a56a778e1211f30915bea932/assets/logo%402x.png" width="128" alt="Nevermore logo" />
 
 Nevermore allows you to work with SQL Server as if it were a JSON document store. 
 

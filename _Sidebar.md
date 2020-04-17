@@ -3,6 +3,7 @@
 * [Home](home)
 * [Quickstart](Quickstart)
 * [Why Nevermore?](Why-Nevermore%3F)
+* [Philosophy](Philosophy)
 
 ***
 

@@ -3,6 +3,7 @@
 Hooks are useful when you need to handle some cross-cutting concerns:
 
 * To build an audit trail
+* To detect things that shouldn't happen and block them
 * To keep something else in sync when a document changes
 
 You create a hook by implementing `IHook`. There are default implementations for each, so you only need to implement the method you want (see [default interface methods](https://docs.microsoft.com/en-us/dotnet/csharp/tutorials/default-interface-methods-versions)). 

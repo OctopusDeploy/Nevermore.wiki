@@ -10,6 +10,7 @@ Our design philosophy is that Nevermore should:
 * Be "open for extension, closed for modification"
 * Use as many SQL features as we can, except where JSON/documents make more sense
 * Be *fast* and use as little memory as possible
+* Be compatible with the JSON support in SQL Server
 
 However, here's some things Nevermore is *not* trying to be:
 

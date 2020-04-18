@@ -1,4 +1,4 @@
-### Serialization binders
+### Tip 1: Serialization binders
 
 When a document contains a property or collection, and the instances within them are different to what the property or collection is declared as, `Json.Net` (the default serializer in Nevermore) will add a `$type` property. For example, perhaps we have something like this:
 
@@ -46,7 +46,57 @@ Some things this would let you do:
 
 One thing to keep in mind though is that the serialization binder is called each time you deserialize, so you may want to cache the mappings. 
 
-### Consider using check constraints
+Here's an example serialization binder:
+
+```csharp
+class MySerializationBinder : ISerializationBinder
+{
+    readonly ISerializationBinder fallback;
+
+    public MySerializationBinder(ISerializationBinder fallback)
+    {
+        this.fallback = fallback ?? new DefaultSerializationBinder();
+    }
+    
+    public Type BindToType(string? assemblyName, string typeName)
+    {
+        if (typeName == "Created" && assemblyName == null)
+            return typeof(CreatedEvent);
+        if (typeName == "Edited" && assemblyName == null)
+            return typeof(EditedEvent);
+        return fallback.BindToType(assemblyName, typeName);
+    }
+
+    public void BindToName(Type serializedType, out string? assemblyName, out string? typeName)
+    {
+        if (serializedType == typeof(CreatedEvent))
+        {
+            typeName = "Created";
+            assemblyName = null;
+            return;
+        }
+        if (serializedType == typeof(EditedEvent))
+        {
+            typeName = "Edited";
+            assemblyName = null;
+            return;
+        }
+
+        fallback.BindToName(serializedType, out assemblyName, out typeName);
+    }
+}
+```
+
+It's registered like this:
+
+```csharp
+configuration.UseJsonNetSerialization(settings =>
+{
+    settings.SerializationBinder = new MySerializationBinder(settings.SerializationBinder);
+});
+```
+
+### Tip 2: Consider using check constraints
 
 From SQL 2016, the `IsJson` function can be used to check that a document is valid JSON (though not that it has all the documents we expect). You *might* consider adding this as a constraint:
 

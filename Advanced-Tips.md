@@ -67,7 +67,7 @@ class MySerializationBinder : ISerializationBinder
         return fallback.BindToType(assemblyName, typeName);
     }
 
-    public void BindToName(Type serializedType, out string? assemblyName, out string? typeName)
+    public void BindToName(Type serializedType, out string? assembly, out string? typeName)
     {
         if (serializedType == typeof(CreatedEvent))
         {

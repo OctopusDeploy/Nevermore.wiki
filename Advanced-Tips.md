@@ -37,7 +37,7 @@ The serialized JSON will end up something like this:
 }
 ```
 
-Not only does this look messy, but it also makes data migration difficult over time. 
+Not only does this look messy, but it also makes data migration difficult over time. If you rename a class you won't be able to deserialize it. 
 
 A feature you should make use of in Json.Net is a custom `ISerializationBinder`. This allows you to control the format used in the `$type` property. 
 

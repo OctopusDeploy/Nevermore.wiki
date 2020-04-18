@@ -1,3 +1,51 @@
+### Serialization binders
+
+When a document contains a property or collection, and the instances within them are different to what the property or collection is declared as, `Json.Net` (the default serializer in Nevermore) will add a `$type` property. For example, perhaps we have something like this:
+
+```csharp
+class OrderHistory
+{
+    public string Id { get; set; }
+    public List<IAuditEvent> AuditEvents { get; } = new List<IAuditEvent>(); 
+}
+
+interface IAuditEvent  { }
+class CreatedEvent : IAuditEvent  { ... }
+class EditedEvent : IAuditEvent  { ... }
+```
+
+The serialized JSON will end up something like this:
+
+```json
+{
+  "AuditEvents": [
+    {
+      "$type": "Company.Product.Namespace.CreatedEvent, Company.Product"
+      ...
+    },
+    {
+      "$type": "Company.Product.Namespace.EditedEvent, Company.Product"
+      ...
+    },
+    {
+      "$type": "Company.Product.Namespace.EditedEvent, Company.Product",
+      ...
+    }
+  ]
+}
+```
+
+Not only does this look messy, but it also makes data migration difficult over time. 
+
+A feature you should make use of in Json.Net is a custom `ISerializationBinder`. This allows you to control the format used in the `$type` property. 
+
+Some things this would let you do:
+
+* Serialize just the class name (`EditedEvent` for example), and on deserialization, look them up by searching for types with that name in the assemblies we'd expect. 
+* Handle situations where a type has moved, by translating one name to another. 
+
+One thing to keep in mind though is that the serialization binder is called each time you deserialize, so you may want to cache the mappings. 
+
 ### Consider using check constraints
 
 From SQL 2016, the `IsJson` function can be used to check that a document is valid JSON (though not that it has all the documents we expect). You *might* consider adding this as a constraint:

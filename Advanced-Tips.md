@@ -45,6 +45,7 @@ Some things this would let you do:
 
 * Serialize just the class name (`EditedEvent` for example), and on deserialization, look them up by searching for types with that name in the assemblies we'd expect. 
 * Handle situations where a type has moved, by translating one name to another. 
+* Use attributes or something else on types to declare names and discover/map them. 
 
 One thing to keep in mind though is that the serialization binder is called each time you deserialize, so you may want to cache the mappings. 
 

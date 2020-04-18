@@ -18,20 +18,20 @@ class EditedEvent : IAuditEvent  { ... }
 
 The serialized JSON will end up something like this:
 
-```json
+```javascript
 {
   "AuditEvents": [
     {
       "$type": "Company.Product.Namespace.CreatedEvent, Company.Product"
-      ...
+      // ...
     },
     {
       "$type": "Company.Product.Namespace.EditedEvent, Company.Product"
-      ...
+      // ...
     },
     {
       "$type": "Company.Product.Namespace.EditedEvent, Company.Product",
-      ...
+      // ...
     }
   ]
 }

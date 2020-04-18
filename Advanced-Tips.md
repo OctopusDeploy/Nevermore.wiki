@@ -1,6 +1,8 @@
 ### Tip 1: Serialization binders
 
-When a document contains a property or collection, and the instances within them are different to what the property or collection is declared as, `Json.Net` (the default serializer in Nevermore) will add a `$type` property. For example, perhaps we have something like this:
+> ℹ️ This is actually a Newtonsoft.Json feature, not a Nevermore feature - but it's worth considering.
+
+When a document contains a property or collection, and the instances within them are different to what the property or collection is declared as, Newtonsoft.Json (the default serializer in Nevermore) will add a `$type` property. For example, perhaps we have something like this:
 
 ```csharp
 class OrderHistory

@@ -1,6 +1,6 @@
 Nevermore is designed to be extensible, and you can change most of its behavior by implementing some types and registering them. 
 
-## Mapping custom stuff
+## Mapping extensions
 
 Out of the box Nevermore knows how to serialize objects, handle enums, and map common database types to .NET types. However, Nevermore provides also three ways to extend these behaviors. To understand what each one is for, it's useful to think about how Nevermore maps columns. 
 
@@ -14,5 +14,11 @@ See the following sections for details on each:
 * [Type Handlers](Type-Handlers)
 * [Property Handlers](Property-Handlers)
 
-## Other extensions
+## Hooks
+
+Hooks allow you to run code when Nevermore is inserting, updating or deleting documents. It's a good way to plug in general logic like auditing. 
+
+[Learn more about hooks](Hooks)
+
+
 

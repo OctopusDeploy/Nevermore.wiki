@@ -14,6 +14,8 @@ See the following sections for details on each:
 * [Type Handlers](Type-Handlers)
 * [Property Handlers](Property-Handlers)
 
+If you want to control how inherited types appear in serialized JSON (not just the root document), you can use a custom `JsonContract` or use [`ISerializationBinder` (see tip)](https://github.com/OctopusDeploy/Nevermore/wiki/Advanced-Tips#tip-1-serialization-binders).
+
 ## Hooks
 
 Hooks allow you to run code when Nevermore is inserting, updating or deleting documents. It's a good way to plug in general logic like auditing. 

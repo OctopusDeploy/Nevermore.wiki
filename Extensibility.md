@@ -20,5 +20,6 @@ Hooks allow you to run code when Nevermore is inserting, updating or deleting do
 
 [Learn more about hooks](Hooks)
 
+## Everything else
 
-
+Most other things can be extended, from the serializer being used (implement `IDocumentSerailizer`) to the way types are read from the database. Everything is registered in the `IRelationalStoreConfiguration`, and you can create custom implementations and assign them there. If you're not sure, consider raising an issue.

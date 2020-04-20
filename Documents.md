@@ -23,6 +23,8 @@ The default conventions are:
 
 Everything else in the class will be serialized as JSON. 
 
+Here's a big document map showing all the options:
+
 ## Property accessors
 
 Every property you map to a column will need a *public* `get` accessor. The set accessor is optional:
@@ -106,7 +108,17 @@ The column can be any type (though it's typically an `nvarchar`) as long as ther
 
 ## Other columns
 
-All other columns should be mapped using `Column`. For each column, you can specify a max length (if it's a string), custom property handlers. 
+All other columns should be mapped using `Column`. Here are some of the options for a column:
+
+### MaxLength
+
+If you try to insert a string into SQL Server, and the string is too long for the type, you'll receive an error. However, SQL Server doesn't make it particularly clear which string was at fault. You might have a dozen string properties on the table. 
+
+For properties named "Id" or that end with "Id" (foreign keys etc.), the max length will default to 50. Otherwise, the default is `null`. 
+
+If a max length is specified, and you try to insert a value larger than the max length, Nevermore will throw a helpful `StringTooLongException` with the name of the column. 
+
+If the max length is null (default for non-`Id` columns) then you'll receive the error from SQL instead. So it's a good practice to add `MaxLength` properties to your document map.
 
 ## Unique constraints
 

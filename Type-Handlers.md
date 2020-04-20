@@ -1,3 +1,5 @@
+> ℹ️ Not sure if you need a type handler? Learn about the [different ways to extend mapping in Nevermore](https://github.com/OctopusDeploy/Nevermore/wiki/Extensibility#mapping-extensions).
+
 Type Handlers are used to help Nevermore when mapping data between SQL result sets/parameters and CLR types. 
 
 > When your data is stored in the `JSON` blob, it's serialized with `Newtonsoft.Json`, so controlling how it's serialized or mapping it to different types is easy - just write a `JsonConverter` and register it with the `JsonSerializerSettings` on `RelationalStoreConfiguration`. You only need a Type Handler for data that's stored in a column, or data you're using as parameters to queries. 

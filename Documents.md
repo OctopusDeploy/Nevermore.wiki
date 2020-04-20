@@ -25,6 +25,41 @@ Everything else in the class will be serialized as JSON.
 
 Here's a big document map showing all the options:
 
+```csharp
+public class CustomerMap : DocumentMap<Customer>
+{
+    public CustomerMap()
+    {
+        // Name of the table this document is saved to (defaults to class name)
+        TableName = "TblCustomers";
+        
+        // Use something like "CUST0000001292" for ID's instead of "Customers-123" (default)
+        IdFormat = i => "C" + i.ToString("n0").PadLeft(10, '0');
+        
+        IdColumn.MaxLength(100);
+        Column(m => m.FirstName).MaxLength(200);
+        
+        // Max length prevents you saving the record with a bigger string - it will throw a friendly
+        // exception and tell you which property was at fault - which SQL doesn't do!
+        Column(m => m.Nickname).MaxLength(200);
+        
+        // Custom property handlers let you control how the property is read/written from the database
+        Column(m => m.Roles).CustomPropertyHandler(new MyCustomPropertyHandler());
+        
+        // Read from the database only, Nevermore won't attempt to insert/update it
+        Column(m => m.RowVersion).LoadOnly();    
+        
+        Unique("UniqueCustomerNames", new[] { "FirstName", "LastName" }, "Customers must have a unique name");
+        
+        // Default false. See performance page for details. 
+        ExpectLargeDocuments = true;
+
+        // See the compression page for details
+        JsonStorageFormat = JsonStorageFormat.MixedPreferCompressed;
+    }
+}
+```
+
 ## Property accessors
 
 Every property you map to a column will need a *public* `get` accessor. The set accessor is optional:
@@ -35,7 +70,7 @@ Every property you map to a column will need a *public* `get` accessor. The set 
 This allows you to design properties in a few ways:
 
  - If a property is calculated, it can be stored in a column, and just have a `get` accessor
- - If a property is usually only set in the constructor or upon creation, it can have a private `set` accessor. This prevents you setting it outside of the class in code, but Nevermore can still set it when it loads an object
+ - If a property is usually only set in the constructor or upon creation, it can have a private `set` accessor. This prevents you from setting it outside of the class in code, but Nevermore can still set it when it loads an object
 
 ## Table requirements
 

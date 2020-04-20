@@ -11,7 +11,6 @@
 
 * [Configuration](Configuration)
 * [Documents](Documents)
-* [Document Maps](Document-maps)
 * [Querying](Querying)
 * [Writing data](Writing)
 

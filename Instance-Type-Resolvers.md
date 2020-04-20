@@ -1,4 +1,4 @@
-> Instance Type Resolvers tell Nevermore how to deserialize your type when reading the JSON columns. If you want to tell Nevermore how to handle the types of data stored in _other_ columns, use an `ITypeHandler`. 
+> ℹ️ Not sure if you need an instance type resolver? Learn about the [different ways to extend mapping in Nevermore](https://github.com/OctopusDeploy/Nevermore/wiki/Extensibility#mapping-extensions).
 
 When you query a document, Nevermore will call the JSON serializer and ask it to deserialize your document into the .NET type that your document map is for. 
 

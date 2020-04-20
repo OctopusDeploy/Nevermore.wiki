@@ -22,4 +22,9 @@ Hooks allow you to run code when Nevermore is inserting, updating or deleting do
 
 ## Everything else
 
-Most other things can be extended, from the serializer being used (implement `IDocumentSerailizer`) to the way types are read from the database. Everything is registered in the `IRelationalStoreConfiguration`, and you can create custom implementations and assign them there. If you're not sure, consider raising an issue.
+Most other things can be extended, from the serializer being used (implement `IDocumentSerailizer`) to the way types are read from the database. Everything is registered in the `IRelationalStoreConfiguration`, and you can create custom implementations and assign them there. If you're not sure, consider raising an issue. 
+
+Of note:
+
+* `IDocumentSerializer` lets you provide your own JSON (or compressed JSON) serializer
+* `ISqlCommandFactory` lets you control how `DbCommand` is set up, or to add instrumentation, before each query

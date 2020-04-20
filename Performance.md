@@ -72,7 +72,11 @@ Nevermore also makes use of array pools when possible to reduce allocations, tho
 
 ### Streaming results
 
-Once the expression is compiled, the actual reading is simply done one row at a time by calling the compiled func. 
+Once the expression is compiled, the actual reading is simply done one row at a time by calling the compiled func.
+
+If you call `transaction.Stream`, you'll get each row at a time. This is good if you need to process the rows but don't need them all in memory at once. 
+
+If you use `transaction.Query()`, you have the choice of `Stream()`, `ToList()` and so-on. Use `Stream()` if possible.
 
 ## Writing
 

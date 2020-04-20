@@ -127,11 +127,11 @@ TODO: Include
 
 ## Pitfalls
 
-**Avoid stream with projection
+#### Avoid stream with projection
 
 There is an overload of `Stream` that takes a callback, which is used when doing a projection. It's used when you want to do a query with a join, then map the result to a pair (or three or four) documents. It works well when the result is small (or when you query an arbitrary class) but not for large documents. This is because the data reader cannot use `SequentialAccess` (as your projection may be out of order), so the entire row must be read into memory. 
 
-**Large strings/arrays**
+#### Large strings/arrays
 
 Nevermore works hard to avoid any LOH allocations (objects 85K or more) by streaming and buffering everything it can. However, if your document includes one huge allocation anyway - e.g., because it has an 85K HTML string embedded in it, or a giant array of ints - then those allocations will still be needed. 
 

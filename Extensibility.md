@@ -8,3 +8,11 @@ When you execute a query in Nevermore, Nevermore generates and compiles a C# exp
 
 ![Extensibility](https://raw.githubusercontent.com/OctopusDeploy/Nevermore/master/assets/nevermore-extensibility.png?1)
 
+See the following sections for details on each:
+
+* [Type Resolvers](Instance-Type-Resolvers)
+* [Type Handlers](Type-Handlers)
+* [Property Handlers](Property-Handlers)
+
+## Other extensions
+

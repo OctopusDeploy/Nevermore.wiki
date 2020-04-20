@@ -8,3 +8,4 @@ If you need custom logic for a particular property, you can implement `IProperty
 Column(c => c.Items).CustomPropertyHandler(new MyPropertyHandler());
 ```
 
+This is really only useful if you need to do some logic that's specific to a particular document, or you want to call something that isn't the property setter (perhaps a method on the class instead, or to get the existing value and change it). 

@@ -36,18 +36,23 @@ public class CustomerMap : DocumentMap<Customer>
         // Use something like "CUST0000001292" for ID's instead of "Customers-123" (default)
         IdFormat = i => "C" + i.ToString("n0").PadLeft(10, '0');
         
-        IdColumn.MaxLength(100);
-        Column(m => m.FirstName).MaxLength(200);
-        
+        Id().MaxLength(100);
+
         // Max length prevents you saving the record with a bigger string - it will throw a friendly
         // exception and tell you which property was at fault - which SQL doesn't do!
+        Column(m => m.FirstName).MaxLength(200);        
         Column(m => m.Nickname).MaxLength(200);
         
         // Custom property handlers let you control how the property is read/written from the database
         Column(m => m.Roles).CustomPropertyHandler(new MyCustomPropertyHandler());
         
-        // Read from the database only, Nevermore won't attempt to insert/update it
+        // Read from the database only, Nevermore won't attempt to insert/update it. Use this for 
+        // values that are calculated or changed only within SQL Server.
         Column(m => m.RowVersion).LoadOnly();    
+
+        // Save to the database only, Nevermore won't attempt to read it when querying
+        // Use this for properties that are calculated in .NET and useful to query against
+        Column(m => m.HasNickname).SaveOnly();    
         
         Unique("UniqueCustomerNames", new[] { "FirstName", "LastName" }, "Customers must have a unique name");
         

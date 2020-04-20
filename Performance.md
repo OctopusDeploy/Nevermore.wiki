@@ -104,7 +104,10 @@ List<string> emails = GetHugeListOfEmailAddresses();
 var args = new CommandParameterValues();
 args.AddTable("emailList ", emails);
 
-transaction.Stream<Person>("select p.* from Person p inner join @emailList t on t.[ParameterValue] = p.Email",
+transaction.Stream<Person>("
+    select p.* from Person p 
+       inner join @emailList t 
+       on t.[ParameterValue] = p.Email",
    args);
 ```
 

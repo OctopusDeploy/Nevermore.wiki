@@ -2,7 +2,7 @@ This page has tips for getting better performance out of Nevermore.
 
 Nevermore 12.0+ is generally faster for most queries, and with larger documents, uses much less memory. If you're on an older version, consider upgrading. See [what's new in Nevermore 12.0+](https://github.com/OctopusDeploy/Nevermore/issues/96) for benchmarks. 
 
-## How Nevermore works
+## How Nevermore works (performance)
 
 Nevermore is optimized particularly around reading, with a focus on being fast (similar to hand-coded `SqlCommand` speed) and with very few large memory allocations. This section explains a bit about how it all works. 
 
@@ -68,45 +68,54 @@ This means:
 
 In Octopus Deploy's case, roughly 80% of documents fit the small category (1K or under). Looking at large customer databases, only certain tables tend to have clusters of large documents. 
 
-For compressed JSON, Nevermore calls `GetStream` on the data reader, and sends it through a `GZipStream` to decompress through to the JSON.NET deserializer. 
+For **compressed JSON**, Nevermore calls `GetStream` on the data reader, and sends it through a `GZipStream` to decompress through to the JSON.NET deserializer. 
 
 Nevermore also makes use of array pools when possible to reduce allocations, though all buffers used are quite small anyway. 
 
 #### Streaming results
 
-Once the expression is compiled, the actual reading is simply done one row at a time. 
+Once the expression is compiled, the actual reading is simply done one row at a time by calling the compiled func. 
+
+### Writing
+
+In general, most optimization work in Nevermore is focussed on reading data. For writing, the focus is mostly on memory use, especially with large documents. 
+
+When inserting or updating documents, Nevermore simply generates a SQL statement with the fields you'd expect, and generates command arguments, then executes it. The properties are read from the object into the `SqlCommand` using compiled funcs (one for each property, cached on the document map). 
+
+When serializing JSON (as text or compressed) Nevermore first has to serialize the document to a memory stream. For this, we use [`RecyclableMemoryStream`](https://github.com/microsoft/Microsoft.IO.RecyclableMemoryStream), which in testing works much better especially when documents can be quite large. The memory stream is then passed to the `SqlCommand` as a stream - when the command is executed, the stream is read. Again, this means there should be no LOH allocations when dealing with even very large documents. 
+
+When JSON is compressed, Nevermore uses `GZipStream` with the compression level set to `Optimal` by default. This is because we assume the SQL Server database will be on another server, and the goal is to reduce network I/O on large documents. Documents are written infrequently but read often, so this seems like a good tradeoff. You can, however, change the compression level if you need to. 
 
 ### Other
 
-Nevermore is optimized particularly 
+Beyond reading and writing documents, Nevermore has a few other operations - `ExecuteQuery`, `ExecuteReader` and so on. These all call the corresponding method on `SqlCommand` so there isn't much to optimize. 
+
+### 
+
+## Custom serializer?
 
 Nevermore uses JSON.NET by default. You could instead use the `System.Text.Json` serializer, which seems to use less memory. You can do this by setting your own `IDocumentSerializer` on the store configuration. However, `System.Text.Json` makes the assumption that everything you do is in UTF-8, which isn't the case in SQL Server, so you might waste time converting anyway. 
 
-## Large documents
+# How to get the best performance from Nevermore
 
-Nevermore handles both small and large documents well. Our goal when loading documents is for it to be as fast as possible, with as little memory usage as possible. 
-
-
-
-
-When reading, 
-
-Nevermore makes use of recycled  can load large documents (e.g., 4mb+) without putting anything on the large object heap, 
+**Consider enabling compression**
 
 If the time spent reading and writing JSON from the database and transferring it over the network between the application and SQL Server is a concern, consider enabling [compression](Compression). This makes a very big difference in bandwidth-constrained environments, especially for larger documents. 
 
+## Performance benchmarks
 
+TODO: Include
 
-Also add:
+## Pitfalls
 
-How nevermore compares to hand-rolling SQL
+**Avoid stream with projection
 
-What Nevermore is optimized for
+There is an overload of `Stream` that takes a callback, which is used when doing a projection. It's used when you want to do a query with a join, then map the result to a pair (or three or four) documents. It works well when the result is small (or when you query an arbitrary class) but not for large documents. This is because the data reader cannot use `SequentialAccess` (as your projection may be out of order), so the entire row must be read into memory. 
 
-How Nevermore works
+**Large strings/arrays**
 
-# Pitfalls
+Nevermore works hard to avoid any LOH allocations (objects 85K or more) by streaming and buffering everything it can. However, if your document includes one huge allocation anyway - e.g., because it has an 85K HTML string embedded in it, or a giant array of ints - then those allocations will still be needed. 
 
-Avoid the Stream that takes a projection - 
+For this kind of design, you might want to consider a separate table. One table could store the JSON (which is fully deserialized) but when the full data is needed, you could fetch from the second table instead (of course, maybe this data makes more sense to store on disk anyway!). 
 
-Large strings/arrays
+If you call `IRelationalTransaction.ExecuteReader` you'll get raw access to a data reader - you could use this, for example, to read the text using `GetChars` in chunks and write it to the HTML response directly, without ever allocating a large string. 

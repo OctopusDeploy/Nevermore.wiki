@@ -18,9 +18,9 @@
 
 **Extensibility**
 
-* [Type Handlers](Type-Handlers)
 * [Type Resolvers](Instance-Type-Resolvers)
-* [Reader/Writers](IPropertyReaderWriters)
+* [Type Handlers](Type-Handlers)
+* [Property Handlers](Property-Handlers)
 * [Hooks](Hooks)
 
 ***

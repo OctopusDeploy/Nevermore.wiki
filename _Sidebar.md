@@ -10,7 +10,7 @@
 **Getting started**
 
 * [Configuration](Configuration)
-* [Documents](Documents)
+* [Documents & Maps](Documents)
 * [Querying](Querying)
 * [Writing data](Writing)
 

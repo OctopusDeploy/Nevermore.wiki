@@ -16,4 +16,3 @@ However, here's some things Nevermore is *not* trying to be:
 
 * Nevermore is not a big ORM - it's not trying to manage a unit of work/identity map or do anything too clever
 * Nevermore does not mean you don't have to learn SQL
-

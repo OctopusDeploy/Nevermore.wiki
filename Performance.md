@@ -90,17 +90,33 @@ When JSON is compressed, Nevermore uses `GZipStream` with the compression level 
 
 Beyond reading and writing documents, Nevermore has a few other operations - `ExecuteQuery`, `ExecuteReader` and so on. These all call the corresponding method on `SqlCommand` so there isn't much to optimize. 
 
-### 
+### LoadMany and lots of parameters
 
-## Custom serializer?
+A common pattern is to query a list of documents, then to discover you need an additional document for each one you just queried. This would be a typical "SELECT N+1" problem. 
 
-Nevermore uses JSON.NET by default. You could instead use the `System.Text.Json` serializer, which seems to use less memory. You can do this by setting your own `IDocumentSerializer` on the store configuration. However, `System.Text.Json` makes the assumption that everything you do is in UTF-8, which isn't the case in SQL Server, so you might waste time converting anyway. 
+Nevermore transactions have a `Load` method that takes a list of document IDs. In old versions of Nevermore, this generated a `where Id in (@id1, @id2, @id3...)` query, and was to be avoided. In Nevermore 12+, it uses table value parameters to pass the list of IDs, then joins on it. This is much faster - Nevermore can load 50,000+ documents this way in a few milliseconds. So use this method often! 
 
-# How to get the best performance from Nevermore
+In fact, when doing any other kind of query where you need hundreds of parameters, you can call `CommandParameterValues.AddTable` which will define a temporary table in your query full of the list you give, with a single column called `ParameterValue`. You can then join on it:
+
+```csharp
+List<string> emails = GetHugeListOfEmailAddresses();
+
+var args = new CommandParameterValues();
+args.AddTable("emailList ", emails);
+
+transaction.Stream<Person>("select p.* from Person p inner join @emailList t on t.[ParameterValue] = p.Email",
+   args);
+```
+
+## Performance tips
 
 **Consider enabling compression**
 
 If the time spent reading and writing JSON from the database and transferring it over the network between the application and SQL Server is a concern, consider enabling [compression](Compression). This makes a very big difference in bandwidth-constrained environments, especially for larger documents. 
+
+**Custom serializer?**
+
+Nevermore uses JSON.NET by default. You could instead use the `System.Text.Json` serializer, which seems to use less memory. You can do this by setting your own `IDocumentSerializer` on the store configuration. However, `System.Text.Json` makes the assumption that everything you do is in UTF-8, which isn't the case in SQL Server, so you might waste time converting anyway. 
 
 ## Performance benchmarks
 

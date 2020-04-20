@@ -9,10 +9,10 @@
 
 **Getting started**
 
-* [Configuration](Configuration)  ✏️ 
+* [Configuration](Configuration) 🚫  
 * [Documents & Maps](Documents)
-* [Querying](Querying) ✏️ 
-* [Writing data](Writing)  ✏️ 
+* [Querying](Querying) 🚫
+* [Writing data](Writing)  🚫 
 
 ***
 

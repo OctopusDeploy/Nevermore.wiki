@@ -6,5 +6,5 @@ Out of the box Nevermore knows how to serialize objects, handle enums, and map c
 
 When you execute a query in Nevermore, Nevermore generates and compiles a C# expression tree that knows how to handle read your document from the query. What it does would look a bit like the code in the diagram below. 
 
-![Extensibility](https://raw.githubusercontent.com/OctopusDeploy/Nevermore/master/assets/nevermore-extensibility.png)
+![Extensibility](https://raw.githubusercontent.com/OctopusDeploy/Nevermore/master/assets/nevermore-extensibility.png?1)
 

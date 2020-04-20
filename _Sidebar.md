@@ -18,6 +18,7 @@
 
 **Extensibility**
 
+* [Overview](Extensibility)
 * [Type Resolvers](Instance-Type-Resolvers)
 * [Type Handlers](Type-Handlers)
 * [Property Handlers](Property-Handlers)

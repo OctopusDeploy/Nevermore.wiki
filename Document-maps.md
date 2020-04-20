@@ -1,1 +1,0 @@
-This page explains how to map documents, and all the options around columns and constraints and so on. 

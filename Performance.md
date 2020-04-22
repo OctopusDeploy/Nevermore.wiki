@@ -167,7 +167,9 @@ configuration.DetectQueryPlanThrashing = true;
 #endif
 ```
 
-We suggest doing this in debug builds of your application only, as it adds overhead to process each query. If it detects an issue, it will throw an exception with a message like this:
+We suggest doing this in debug builds of your application only, as it adds overhead to process each query, and it's better to go ahead with the query than break the application! 
+
+If it detects an issue, it will throw an exception with a message like this:
 
 ```
 Nevermore.Diagnostics.DuplicateQueryException: 

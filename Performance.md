@@ -106,7 +106,7 @@ What's not obvious is that a lot of things can determine whether SQL Server can 
 
 These can make a significant difference to query performance. To make best use of the query plan cache, Nevermore does a few things:
 
-**Padding sizes of string variables**
+**Sizes of string variables**
 
 When you add a string parameter to a `SqlCommand` by default, it's actually defined with the length of the string value. For example, if you do two queries with different length strings as parameters, you'll get two query plans. 
 
@@ -126,7 +126,7 @@ transaction.Query<Customer>().Where(c => c.Email == "test1@octopus.com").FirstOr
 transaction.Query<Customer>().Where(c => c.Email == "test17@octopus.com").FirstOrDefault();
 ```
 
-The `@email` parameter will be passed as `nvarchar(100)` and cached. 
+The `@email` parameter will be passed as `nvarchar(100)` for both, and SQL can reuse the query plan. 
 
 **IN queries**
 

@@ -92,7 +92,101 @@ When JSON is compressed, Nevermore uses `GZipStream` with the compression level 
 
 Beyond reading and writing documents, Nevermore has a few other operations - `ExecuteQuery`, `ExecuteReader` and so on. These all call the corresponding method on `SqlCommand` so there isn't much to optimize. 
 
+## Queries & query plan cache
 
+> Whenever a query is run for the first time in SQL Server, it is compiled and a query plan is generated for the query. Every query requires a query plan before it is actually executed. This query plan is stored in SQL Server query plan cache. This way when that query is run again, SQL Server doesn’t need to create another query plan; rather it uses the cached query plan which improved database performance.
+>
+> From https://www.sqlshack.com/understanding-sql-server-query-plan-cache/
+
+What's not obvious is that a lot of things can determine whether SQL Server can re-use the query plan. These include:
+
+ - The names of parameters (`@firstname1` vs. `@firstname2`)
+ - The types and sizes of parameters (`@firstname1 nvarchar(32)` vs. `@firstname1 nvarchar(27)`)
+ - Casing and other things
+
+These can make a significant difference to query performance. To make best use of the query plan cache, Nevermore does a few things:
+
+**Padding sizes of string variables**
+
+When you add a string parameter to a `SqlCommand` by default, it's actually defined with the length of the string value. For example, if you do two queries with different length strings as parameters, you'll get two query plans. 
+
+To solve this, when adding string parameters, Nevermore will set a string length size and round it up into buckets. The buckets are:
+
+```
+nvarchar(100)
+nvarchar(200)
+nvarchar(600)
+nvarchar(1000)
+```
+
+So if you do these queries:
+
+```csharp
+transaction.Query<Customer>().Where(c => c.Email == "test1@octopus.com").FirstOrDefault();
+transaction.Query<Customer>().Where(c => c.Email == "test17@octopus.com").FirstOrDefault();
+```
+
+The `@email` parameter will be passed as `nvarchar(100)` and cached. 
+
+**IN queries**
+
+When you perform a query like this:
+
+```csharp
+var surnames = new[] { "Robinson", "Smith" }; 
+transaction.Query<Customer>().Where(c => c.LastName.In(surnames)).FirstOrDefault();
+```
+
+Nevermore will generate an `IN` query:
+
+```sql
+select * from dbo.Customer where LastName in (@lastname_0, @lastname_1)
+```
+
+Therefore, the number of parameters in the array will determine the length and number of parameters to the query. This is a problem because it will generate a lot of query plans that cannot be reused. 
+
+Instead, Nevermore will attempt to "pad" the array into buckets of a set size, so that the query plan is more likely to be reused. It does this by repeating the last value in the array until it reaches the size. 
+
+The bucket sizes are:
+
+```
+1, 2, 3, 4, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 500, 750, 1000
+```
+
+It should be noted that if you're doing queries with a hundred or more values, you should use table-valued parameters. 
+
+**Predictable parameter names**
+
+Nevermore tries to use predictable names for SQL parameters - if you run the same query within a transaction (or between transactions), you *should* get the same names for command parameter values. 
+
+To detect cases where this doesn't happen, Nevermore has a feature you can enable in the configuration:
+
+```csharp
+#if DEBUG
+configuration.DetectQueryPlanThrashing = true;
+#endif
+```
+
+We suggest doing this in debug builds of your application only, as it adds overhead to process each query. If it detects an issue, it will throw an exception with a message like this:
+
+```
+Nevermore.Diagnostics.DuplicateQueryException: 
+
+Detected a SQL query that is otherwise a perfect duplicate of another 
+query, except with different parameter names. This is likely to create 
+thrashing of the query plan cache.
+
+The statement being executed this time was: 
+
+select * from dbo.Customer where Id = @id_1
+
+The statement executed last time was:
+
+select * from dbo.Customer where Id = @id
+
+Rewrite your query to use more predictable parameter names, as this 
+will allow the database to re-use the query plan for both queries.
+```
 
 ## Performance benchmarks
 

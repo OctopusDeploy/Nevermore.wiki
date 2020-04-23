@@ -22,3 +22,5 @@ https://gist.github.com/PaulStovell/c2274018a1262506c120752e43db319c
 
 I'd suggest you just delete them. 
 
+## TableQuery is now Query, and the old Query is removed
+

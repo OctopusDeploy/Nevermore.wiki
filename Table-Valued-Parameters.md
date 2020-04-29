@@ -3,7 +3,9 @@
 Normally, when you do a query with Nevermore, arguments you pass to the query are sent as parameter. For example, this query:
 
 ```csharp
-transaction.Query<Customer>().Where("OrganizationId in @ids").Parameter("ids", new[] { "Org-1", "Org-2" }).ToList();
+transaction.Query<Customer>()
+  .Where("OrganizationId in @ids")
+  .Parameter("ids", new[] { "Org-1", "Org-2" }).ToList();
 ```
 
 Will translate into:
@@ -105,3 +107,34 @@ transaction.Stream<Person>(@"
     args);
 ```
 
+## Under the hood
+
+ADO.NET figures out how to encode the values safely (to avoid SQL injection) and puts them as a big old insert, without passing them as parameters. This is what gets sent:
+
+```sql
+declare @p3 dbo.SomeTableInsertData
+insert into @p3 values(N'MyId-0',N'Name for 0',N'Some-Other-Doc-0')
+insert into @p3 values(N'MyId-1',N'Name for 1',N'Some-Other-Doc-1')
+insert into @p3 values(N'MyId-2',N'Name for 2',N'Some-Other-Doc-2')
+insert into @p3 values(N'MyId-3',N'Name for 3',N'Some-Other-Doc-3')
+insert into @p3 values(N'MyId-4',N'Name for 4',N'Some-Other-Doc-4')
+insert into @p3 values(N'MyId-5',N'Name for 5',N'Some-Other-Doc-5')
+insert into @p3 values(N'MyId-6',N'Name for 6',N'Some-Other-Doc-6')
+insert into @p3 values(N'MyId-7',N'Name for 7',N'Some-Other-Doc-7')
+insert into @p3 values(N'MyId-8',N'Name for 8',N'Some-Other-Doc-8')
+insert into @p3 values(N'MyId-9',N'Name for 9',N'Some-Other-Doc-9')
+
+exec sp_executesql N'insert into dbo.SomeTable ([Id], [Name], [References]) select [Id], [Name], [References] from @bulkInsertData',N'@bulkInsertData [dbo].[SomeTableInsertData] READONLY',@bulkInsertData=@p3
+```
+
+If one of your strings was `Name for ' -- drop table`, for example, it would do:
+
+```sql
+insert into @p3 values(N'MyId-9',N'Name for '' -- drop table foo 9',N'Some-Other-Doc-9')
+```
+
+So there's no magic here, you still have to transfer a lot of data potentially. 
+
+However, check out the benchmarks - this compares the TVP approach to just inserting in a loop for different numbers of records. At 100 records it's 10x faster, and the difference keeps growing. 
+
+![Table-Valued Parameter vs. inserting in a loop](https://user-images.githubusercontent.com/47085/80591570-460ded00-8a61-11ea-84f8-75fee3636cf2.png)

@@ -265,4 +265,4 @@ If the ID column is declared as `nvarchar`, we get a nice, efficient index seek.
 
 However, if the ID column is declared as `varchar`, it results in an index scan, and a warning when you look at the execution plan. 
 
-
+![Index scan because of implicit conversion](https://user-images.githubusercontent.com/47085/80563375-5658a480-8a2e-11ea-993c-3b5a9927ed87.png)

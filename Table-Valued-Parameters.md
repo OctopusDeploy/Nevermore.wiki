@@ -31,7 +31,13 @@ create table dbo.SomeTable
 
 You first need to declare a "type":
 ```sql
-create type dbo.SomeTableInsertData as table ([Id] nvarchar(50), [Name] nvarchar(50), [References] nvarchar(50))
+create type dbo.SomeTableInsertData 
+    as table 
+    (
+      [Id] nvarchar(50), 
+      [Name] nvarchar(50), 
+      [References] nvarchar(50)
+    )
 ```
 
 Building the records to be inserted is a little tedious, but looks like this:

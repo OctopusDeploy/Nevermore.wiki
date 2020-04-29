@@ -1,0 +1,101 @@
+[Table-Valued Parameters](https://docs.microsoft.com/en-us/dotnet/framework/data/adonet/sql/table-valued-parameters) are a powerful way to bulk insert, update, delete, or query large amounts of data. Nevermore makes it possible to use table-valued parameters as part of your queries. 
+
+Normally, when you do a query with Nevermore, arguments you pass to the query are sent as parameter. For example, this query:
+
+```csharp
+transaction.Query<Customer>().Where("OrganizationId in @ids").Parameter("ids", new[] { "Org-1", "Org-2" }).ToList();
+```
+
+Will translate into:
+
+```sql
+select * from Customer where OrganizationId in (@ids_1, @ids_2)
+```
+
+There's a limit, however, of 2100 parameters per query. And as you add more parameters, the query becomes less efficient. 
+
+Table-Valued Parameters solve this problem. 
+
+## Bulk inserts
+
+To do a bulk insert, assuming this it the table schema:
+
+```sql
+create table dbo.SomeTable 
+(
+  [Id] nvarchar(50), 
+  [Name] nvarchar(50), 
+  [References] nvarchar(50)
+)
+```
+
+You first need to declare a "type":
+```sql
+create type dbo.SomeTableInsertData as table ([Id] nvarchar(50), [Name] nvarchar(50), [References] nvarchar(50))
+```
+
+Building the records to be inserted is a little tedious, but looks like this:
+
+```csharp
+using var transaction = await store.BeginWriteTransactionAsync();
+
+// We need to tell SQL what the schema looks like
+var idMetaData = new SqlMetaData("Id", SqlDbType.NVarChar, 50);
+var nameMetadata = new SqlMetaData("Name", SqlDbType.NVarChar, 50);
+var referencesMetadata = new SqlMetaData("References", SqlDbType.NVarChar, 50);
+
+// Now we build our records
+var records = new List<SqlDataRecord>();
+for (var i = 0; i < 100000; i++)
+{
+    var record = new SqlDataRecord(idMetaData, nameMetadata, referencesMetadata);
+    record.SetString(0, "MyId-" + i);
+    record.SetString(1, "Name for " + i);
+    record.SetString(2, "Some-Other-Doc-" + i);
+    records.Add(record);
+}
+
+var parameters = new CommandParameterValues();
+
+// TableValuedParameter is a Nevermore type. The first argument is the name of the `type` the variable
+// will be declared as.
+parameters.AddTable("bulkInsertData", 
+    new TableValuedParameter("dbo.SomeTableInsertData", records));
+
+await transaction.ExecuteNonQueryAsync(
+    @"insert into dbo.SomeTable ([Id], [Name], [References]) 
+      select [Id], [Name], [References] from @bulkInsertData", parameters);
+await transaction.CommitAsync();
+```
+
+On my computer, inserting 100,000 items this way takes a few hundred milliseconds.  
+
+## Bulk updates
+
+A similar technique as above could be used for bulk updates. Simply create a type that defines the shape of the data you need to pass, then pass the data as a table-valued parameter. 
+
+## Queries and deletes
+
+If you just have a list of ID's or other strings that you want to match, `AddTable` lets you pass it directly. There will then be a temporary table variable, with a single column called `ParameterValue` that you can join against. 
+
+```csharp
+List<string> emails = GetHugeListOfEmailAddresses();
+
+var args = new CommandParameterValues();
+args.AddTable("emailList ", emails);
+
+transaction.Stream<Person>(@"
+    select p.* from Person p 
+       inner join @emailList t 
+       on t.[ParameterValue] = p.Email",
+    args);
+```
+
+You could do something similar for deletes:
+
+```csharp
+transaction.Stream<Person>(@"
+    delete from Person where Id in (select ParameterValue from @emailList)",
+    args);
+```
+

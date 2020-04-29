@@ -238,3 +238,31 @@ Nevermore works hard to avoid any LOH allocations (objects 85K or more) by strea
 For this kind of design, you might want to consider a separate table. One table could store the JSON (which is fully deserialized) but when the full data is needed, you could fetch from the second table instead (of course, maybe this data makes more sense to store on disk anyway!). 
 
 If you call `IRelationalTransaction.ExecuteReader` you'll get raw access to a data reader - you could use this, for example, to read the text using `GetChars` in chunks and write it to the HTML response directly, without ever allocating a large string. 
+
+### Do not use `varchar`
+
+SQL has two datatypes for representing strings - `nvarchar` and `varchar`. Nevermore must pass all strings as `nvarchar`, since the .NET string type could contain unicode. This results in implicit conversions when querying against columns, and slows queries down. 
+
+For example, take this query:
+
+```csharp
+var args = new CommandParameterValues 
+{{
+  "ids", new List<string>() {"MyId-18", "MyId-48"}
+}};
+var count = reader.ExecuteScalar<int>("select count(*) from dbo.SomeTable where Id in @ids", args);
+```
+
+The generated SQL looks like this:
+
+```
+exec sp_executesql N'select count(*) from dbo.SomeTable where Id in (@ids_1, @ids_2)',N'@ids_1 nvarchar(100),@ids_2 nvarchar(100)',@ids_1=N'MyId-18',@ids_2=N'MyId-48'
+```
+
+Notice how all string command values are passed to SQL with the `N` prefix, indicating `nvarchar`. 
+
+If the ID column is declared as `nvarchar`, we get a nice, efficient index seek. 
+
+However, if the ID column is declared as `varchar`, it results in an index scan, and a warning when you look at the execution plan. 
+
+

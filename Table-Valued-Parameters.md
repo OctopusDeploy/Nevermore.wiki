@@ -133,8 +133,10 @@ If one of your strings was `Name for ' -- drop table`, for example, it would do:
 insert into @p3 values(N'MyId-9',N'Name for '' -- drop table foo 9',N'Some-Other-Doc-9')
 ```
 
-So there's no magic here, you still have to transfer a lot of data potentially. 
+This encoding happens within ADO.NET, not by Nevermore, so we assume it's safe.
 
-However, check out the benchmarks - this compares the TVP approach to just inserting in a loop for different numbers of records. At 100 records it's 10x faster, and the difference keeps growing. 
+So, there's no magic here. You still have to transfer a lot of data potentially. If the records you are inserting have large JSON blobs, you might even consider compressing them with GZIP, and then calling `DECOMPRESS` in SQL server to reduce bandwidth.
+
+However, while there's no magic, check out the benchmarks - this compares the TVP approach to just inserting in a loop for different numbers of records. At 100 records it's 10x faster, and the difference keeps growing. 
 
 ![Table-Valued Parameter vs. inserting in a loop](https://user-images.githubusercontent.com/47085/80591570-460ded00-8a61-11ea-84f8-75fee3636cf2.png)

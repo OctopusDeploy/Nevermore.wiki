@@ -250,7 +250,8 @@ var args = new CommandParameterValues
 {{
   "ids", new List<string>() {"MyId-18", "MyId-48"}
 }};
-var count = reader.ExecuteScalar<int>("select count(*) from dbo.SomeTable where Id in @ids", args);
+var count = reader.ExecuteScalar<int>(
+    "select count(*) from dbo.SomeTable where Id in @ids", args);
 ```
 
 The generated SQL looks like this:

@@ -30,5 +30,6 @@
 
 * [Compression](Compression)
 * [Performance](Performance)
+* [Table-Valued Parameters](Table-Valued-Parameters)
 * [Advanced Tips](Advanced-Tips)
 * [12.0 Migration](Nevermore-12-Migration)

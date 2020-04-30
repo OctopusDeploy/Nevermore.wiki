@@ -219,6 +219,8 @@ transaction.Stream<Person>(@"
    args);
 ```
 
+Learn more at about [Table-Valued Parameters in Nevermore](Table-Valued-Parameters).
+
 ### Consider enabling compression
 
 If the time spent reading and writing JSON from the database and transferring it over the network between the application and SQL Server is a concern, consider enabling [compression](Compression). This makes a very big difference in bandwidth-constrained environments, especially for larger documents. 

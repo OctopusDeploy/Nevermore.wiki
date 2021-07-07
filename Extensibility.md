@@ -16,6 +16,10 @@ See the following sections for details on each:
 
 If you want to control how inherited types appear in serialized JSON (not just the root document), you can use a custom `JsonContract` or use [`ISerializationBinder` (see tip)](https://github.com/OctopusDeploy/Nevermore/wiki/Advanced-Tips#tip-1-serialization-binders).
 
+## Primary Key Handlers
+
+A primary key handler is similar to a type handler, it's job is to map the Id column to/from a CLR type (e.g. string, int, long, Guid). Its implementation is different though, due to how it gets used during Insert and Delete operations. For more details see [Primary Key Handlers](Primary-Key-Handlers).
+
 ## Hooks
 
 Hooks allow you to run code when Nevermore is inserting, updating or deleting documents. It's a good way to plug in general logic like auditing. 

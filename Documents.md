@@ -81,7 +81,7 @@ This allows you to design properties in a few ways:
 
 Your tables will typically look like this:
 
- - The `Id` column, as a non-null nvarchar column and primary key
+ - The `Id` column, as a non-null column and primary key
  - The other columns you want to map
  - The `JSON` (and/or `JSONBlob` if you use compression) column
 
@@ -99,7 +99,7 @@ create table Customer (
 
 Every table should have an `Id` column. It's possible to use a custom column name or property name (see below), but you should try to stick with this convention. 
 
-Nevermore assumes all `Id` columns are `nvarchar(50)`. If you use a different length (for example, to support longer keys) you can configure it in the document map:
+For string Ids, Nevermore assumes columns are `nvarchar(50)`. If you use a different length (for example, to support longer keys) you can configure it in the document map:
 
 ```csharp
 public CustomerMap()
@@ -119,6 +119,8 @@ public CustomerMap()
     ...
 }
 ```
+
+Nevermore also supports Id types of string, int, long, and Guid out of the box. For more details on how to extend that support see [Primary Key Handlers](Primary-Key-Handlers).
 
 ## JSON columns
 

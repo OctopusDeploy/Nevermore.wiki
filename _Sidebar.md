@@ -22,6 +22,7 @@
 * [Type Resolvers](Instance-Type-Resolvers)
 * [Type Handlers](Type-Handlers)
 * [Property Handlers](Property-Handlers)
+* [Primary Key Handlers](Primary-Key-Handlers)
 * [Hooks](Hooks)
 
 ***

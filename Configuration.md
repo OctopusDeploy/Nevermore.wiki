@@ -1,1 +1,8 @@
-This page will explain how the relational store is configured. 
+This page will explain how the relational store is configured. This page is still a WIP.
+
+## Table Column Name Resolver
+By default, Nevermore will use [JsonLastTableColumnNameResolver](https://github.com/OctopusDeploy/Nevermore/blob/master/source/Nevermore/TableColumnNameResolvers/JsonLastTableColumnNameResolver.cs) wrapped in a [CachingTableColumnNameResolver](https://github.com/OctopusDeploy/Nevermore/blob/master/source/Nevermore/TableColumnNameResolvers/CachingTableColumnNameResolver.cs). `JsonLastTableColumnNameResolver` will query the table schema to get the column names for a table, with the JSON column last, and `CachingTableColumnNameResolver` will cache those results so the query only needs to happen once per table. 
+
+This is used as a solution to having a type column after the JSON column. Nevermore cannot do a `*` select with a type column after the JSON column if the type column is after the JSON column in the table schema, as it starts to deserialize the results when it streams the JSON column in, and won't know what type to deserialize into if it hasn't read the type column first. By using the `JsonLastTableColumnNameResolver`, it changes `SELECT *` queries into `SELECT column1, column2, type, JSON` with the JSON column coming last. This removes the constraint of having to have the type column first within your table schema. 
+
+If your application doesn't use type columns, or you've structured your tables to have the type column before the JSON column, this behaviour might not be desirable to you. In that case, when setting up your configuration, you can override the default behaviour and have it go back to the old behaviour of `SELECT *` by doing `configuration.TableColumnNameResolver = _ => new SelectAllColumnsTableResolver();`. `SelectAllColumnsTableResolver` will return the column names as a single `*` thus replicating the old behaviour of `SELECT *`. 

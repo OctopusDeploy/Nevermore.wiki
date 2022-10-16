@@ -18,6 +18,8 @@ There's a limit, however, of 2100 parameters per query. And as you add more para
 
 Table-Valued Parameters solve this problem. 
 
+# Inserts and Updates
+
 ## Bulk inserts
 
 To do a bulk insert, assuming this it the table schema:
@@ -31,7 +33,7 @@ create table dbo.SomeTable
 )
 ```
 
-You first need to declare a "type":
+You first need to declare a `type`:
 ```sql
 create type dbo.SomeTableInsertData 
     as table 
@@ -82,31 +84,6 @@ On my computer, inserting 100,000 items this way takes a few hundred millisecond
 
 A similar technique as above could be used for bulk updates. Simply create a type that defines the shape of the data you need to pass, then pass the data as a table-valued parameter. 
 
-## Queries and deletes
-
-If you just have a list of ID's or other strings that you want to match, `AddTable` lets you pass it directly. There will then be a temporary table variable, with a single column called `ParameterValue` that you can join against. 
-
-```csharp
-List<string> emails = GetHugeListOfEmailAddresses();
-
-var args = new CommandParameterValues();
-args.AddTable("emailList ", emails);
-
-transaction.Stream<Person>(@"
-    select p.* from Person p 
-       inner join @emailList t 
-       on t.[ParameterValue] = p.Email",
-    args);
-```
-
-You could do something similar for deletes:
-
-```csharp
-transaction.Stream<Person>(@"
-    delete from Person where Id in (select ParameterValue from @emailList)",
-    args);
-```
-
 ## Under the hood
 
 ADO.NET figures out how to encode the values safely (to avoid SQL injection) and puts them as a big old insert, without passing them as parameters. This is what gets sent:
@@ -140,3 +117,77 @@ So, there's no magic here. You still have to transfer a lot of data potentially.
 However, while there's no magic, check out the benchmarks - this compares the TVP approach to just inserting in a loop for different numbers of records. At 100 records it's 10x faster, and the difference keeps growing. 
 
 ![Table-Valued Parameter vs. inserting in a loop](https://user-images.githubusercontent.com/47085/80591570-460ded00-8a61-11ea-84f8-75fee3636cf2.png)
+
+# Queries and Deletes
+
+## Queries
+
+### Single Identifiers
+
+If you just have a list of ID's or other strings that you want to match, `AddTable` lets you pass it directly. There will then be a temporary table variable, with a single column called `ParameterValue` that you can join against.
+
+```csharp
+List<string> emails = GetHugeListOfEmailAddresses();
+
+var args = new CommandParameterValues();
+args.AddTable("emailList ", emails);
+
+transaction.Stream<Person>(@"
+    select p.* from Person p 
+       inner join @emailList t 
+       on t.[ParameterValue] = p.Email",
+    args);
+```
+
+### Multiple Identifiers
+
+If you have multiple identifiers you want to match, you need to define a `type`, similar to inserts:
+
+```sql
+create type dbo.SomeTableQueryData
+    as table 
+    (
+      [Id] nvarchar(50), 
+      [Name] nvarchar(50), 
+      [References] nvarchar(50)
+    )
+```
+
+You can then build up a set of `CommandParameterValues` that match this type: 
+
+```c#
+var args = new CommandParameterValues();
+var parameterValues = things.Select(package =>
+{
+    var record = new SqlDataRecord(new SqlMetaData("Id", SqlDbType.NVarChar, 50), new SqlMetaData("Name", SqlDbType.NVarChar, 50));
+    record.SetString(0, thing.Id);
+    record.SetString(1, thing.Name);
+    return record;
+}).ToList();
+```
+
+And provide this set of `CommandParameterValues` to a `TableValuedParameter` via the `AddTable` method.
+
+``` c#
+args.AddTable("thingReference", new TableValuedParameter("dbo.SomeTableQueryData", parameterValues));
+```
+
+Finally, Nevermore's `Stream` querying capability will accept the `CommandParameterValues`, which can then be referenced in the SQL for the query:
+
+``` c#
+var result = store.GetQueryExecutor().Stream<Things>(@"
+        select t.* from Things t
+           inner join @thingReference r
+           on r.Id = t.Id AND r.Name = t.Name",
+    args).ToArray();
+```
+
+## Deletes
+
+You could do something similar for deletes:
+
+```csharp
+transaction.Stream<Person>(@"
+    delete from Person where Id in (select ParameterValue from @emailList)",
+    args);
+```

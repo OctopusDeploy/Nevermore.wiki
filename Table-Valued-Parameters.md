@@ -144,7 +144,7 @@ transaction.Stream<Person>(@"
 If you have multiple identifiers you want to match, you need to define a `type`, similar to inserts:
 
 ```sql
-create type dbo.SomeTableQueryData
+create type dbo.ThingQueryParameter
     as table 
     (
       [Id] nvarchar(50), 
@@ -169,7 +169,7 @@ var parameterValues = things.Select(package =>
 And provide this set of `CommandParameterValues` to a `TableValuedParameter` via the `AddTable` method.
 
 ``` c#
-args.AddTable("thingReference", new TableValuedParameter("dbo.SomeTableQueryData", parameterValues));
+args.AddTable("thingReference", new TableValuedParameter("dbo.ThingQueryParameter", parameterValues));
 ```
 
 Finally, Nevermore's `Stream` querying capability will accept the `CommandParameterValues`, which can then be referenced in the SQL for the query:

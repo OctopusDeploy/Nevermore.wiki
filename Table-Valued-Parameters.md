@@ -33,7 +33,7 @@ create table dbo.SomeTable
 )
 ```
 
-You first need to declare a `type`:
+You first need to declare a `type` ([reference](https://learn.microsoft.com/en-us/sql/relational-databases/tables/use-table-valued-parameters-database-engine)):
 ```sql
 create type dbo.SomeTableInsertData 
     as table 
@@ -141,7 +141,7 @@ transaction.Stream<Person>(@"
 
 ### Multiple Identifiers
 
-If you have multiple identifiers you want to match, you need to define a `type`, similar to inserts:
+If you have multiple identifiers you want to match, you need to define a `type` ([reference](https://learn.microsoft.com/en-us/sql/relational-databases/tables/use-table-valued-parameters-database-engine)), similar to inserts:
 
 ```sql
 create type dbo.ThingQueryParameter

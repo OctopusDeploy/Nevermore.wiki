@@ -126,18 +126,18 @@ var person = transaction.LoadRequired<Person>("Persons-1");
 
 ## Querying documents
 
-Beyond "Load", most of the queries you'll write will be against collections of documents. Since properties that you "map" are stored as columns, you can query against those columns. Here are some different ways to query. `TableQuery` gives you a strongly typed collection:
+Beyond "Load", most of the queries you'll write will be against collections of documents. Since properties that you "map" are stored as columns, you can query against those columns. Here are some different ways to query. `Query` gives you a strongly typed collection:
 
 ```csharp
 // This becomes the SQL "where" clause
-var person = transaction.TableQuery<Person>()
+var person = transaction.Query<Person>()
     .Where("FirstName = @name and Email is not null")                
     .Parameter("name", "Donald")
     .FirstOrDefault();
 
 // If for some reason you want to query a SQL database but SQL scares 
 // you, you can also use LINQ support: 
-person = transaction.TableQuery<Person>()
+person = transaction.Query<Person>()
     .Where(m => m.FirstName == "Donald")
     .FirstOrDefault();
 
@@ -153,7 +153,7 @@ person = transaction.Stream<Person>(
 // For example, you can use JSON_VALUE to query a single field within the JSON. 
 // Or you can use OPENJSON to query values in an array. The only downside to doing 
 // this of course is that you won't get to take much advantage of indexes.
-person = transaction.TableQuery<Person>()
+person = transaction.Query<Person>()
     .Where(@"
        exists (SELECT value FROM OPENJSON([JSON],'$.Tags') where value = @tag1) and 
        exists (SELECT value FROM OPENJSON([JSON],'$.Tags') where value = @tag2)")
@@ -196,11 +196,11 @@ var result = transaction.Stream<Result>(
 ).First();
 ```
 
-> **`Load`, `TableQuery`, `Stream`? Which one do I use?**
+> **`Load`, `Query`, `Stream`? Which one do I use?**
 > 
 > Here's the deal:
 > 
-> `Load` and `TableQuery`, `Insert`, `Update`, `Delete`, and so on only work on documents. That is, a class with a `DocumentMap`. They are stored on a table with a JSON column, and reading them involves deserializing the JSON. 
+> `Load` and `Query`, `Insert`, `Update`, `Delete`, and so on only work on documents. That is, a class with a `DocumentMap`. They are stored on a table with a JSON column, and reading them involves deserializing the JSON. 
 > 
 > With `Stream`, you provide the SQL, and it can return whatever you like. It can map the result to a tuple, arbitrary class or document (so long as you include the JSON column). You just can't insert/update/delete them. 
 
@@ -253,6 +253,6 @@ For our website, Octofront, we use Azure SQL geo-replication to set up distribut
 
 ## Retries
 
-One final thing - Nevermore has built-in retry logic. Queries that result in `SELECT` and `DELETE` (like `Load`, `Stream`, `TableQuery`, `Delete`, etc.) will automatically retry if a transient connection error is detected. This behavior can be overridden when you create a transaction. 
+One final thing - Nevermore has built-in retry logic. Queries that result in `SELECT` and `DELETE` (like `Load`, `Stream`, `Query`, `Delete`, etc.) will automatically retry if a transient connection error is detected. This behavior can be overridden when you create a transaction. 
 
 Congratulations, you are now a Certified Nevermore Expert. All the best and good luck! 👋 

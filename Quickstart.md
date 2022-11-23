@@ -81,6 +81,10 @@ var store = new RelationalStore(config);
 
 > There are a lot of other things you can do with the `RelationalStoreConfiguration`, but most of it is for advanced usage (things like configuring how JSON is serialized, or how we map database types to CLR types). 
 
+## Preparing to run for the first time
+
+Before using Nevermore for the first time you will need to run [these SQL scripts](https://github.com/OctopusDeploy/Nevermore/tree/master/source/Nevermore/UpgradeScripts) in the target database.
+
 ## Inserting documents
 
 Let's create a document!

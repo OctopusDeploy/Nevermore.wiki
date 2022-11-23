@@ -59,7 +59,7 @@ class PersonMap : DocumentMap<Person>
     public PersonMap()
     {
         Column(m => m.FirstName).MaxLength(20);
-        Column(m => m.LastName).Nullable();
+        Column(m => m.LastName);
         Column(m => m.Email);
         Unique("UniquePersonEmail", new[] { "Email" }, "People must have unique emails");
     }
@@ -73,7 +73,7 @@ That's everything we need to model our document database. We just need to set up
 var config = new RelationalStoreConfiguration(ConnectionString);
 
 // And tell Nevermore about your document maps. 
-config.Mappings.Register(new PersonMap());
+config.DocumentMaps.Register(new PersonMap());
 
 // Create your store. You'll do this once when the application starts up.
 var store = new RelationalStore(config);
